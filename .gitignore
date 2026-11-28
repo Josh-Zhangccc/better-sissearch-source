@@ -1,0 +1,6 @@
+# local dev state
+__pycache__/
+*.pyc
+logs/
+.salt
+data/parts/*.tmp
