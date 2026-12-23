@@ -317,6 +317,12 @@ main{padding:14px;overflow:auto;background:var(--bg)}
   border:1px solid var(--line-2);border-radius:9px;padding:8px 10px;background:var(--surface-2);
   color:var(--accent-2);font-size:12px;font-weight:650;transition:.15s}
 .sheet .quicklinks a:hover{border-color:var(--accent-line);color:var(--ink)}
+.sheet .aisteps{margin:0 0 12px;padding-left:20px;color:var(--muted);font-size:12.5px;line-height:1.65}
+.sheet .aisteps li{margin:0 0 6px}
+.sheet .aiprompt{white-space:pre-wrap;word-break:break-word;background:var(--surface-2);
+  border:1px solid var(--line-2);border-radius:10px;padding:10px 12px;margin:0 0 12px;
+  font:11.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);
+  max-height:190px;overflow:auto}
 .copyNote{font-size:11px;color:var(--muted);margin-top:12px}
 .ring{border-color:var(--accent)!important;animation:ringpulse 1.6s infinite}
 @keyframes ringpulse{0%,100%{box-shadow:0 0 0 0 rgba(109,92,231,.5)}50%{box-shadow:0 0 0 6px rgba(109,92,231,.12)}}
@@ -375,6 +381,7 @@ body.guide-open header a.ghost{opacity:1;pointer-events:auto}
   <button class="ghost" id="langBtn" title="Language">EN</button>
   <button class="ghost" id="themeBtn" title="Toggle light / dark">🌙</button>
   <a class="ghost" href="tutorial.html" style="text-decoration:none" data-i18n="guide">Guide</a>
+  <button class="ghost" id="aiBtn" data-i18n="aiHelp" title="如何让本地 Agent 辅助选课 / How a local agent can help">AI help</button>
   <a class="gh" href="https://github.com/Josh-Zhangccc/better-sissearch-source" target="_blank" rel="noopener" title="查看源码 / View source on GitHub" aria-label="查看源码 / View source on GitHub">
     <img src="https://github.com/Josh-Zhangccc.png?size=128" alt="" width="24" height="24" onerror="this.onerror=null;this.src='assets/github-avatar.png'">
     <span class="gh-label" data-i18n="source">Source</span>
@@ -436,6 +443,7 @@ body.guide-open header a.ghost{opacity:1;pointer-events:auto}
     <h2 data-i18n="firstTime">First time here?</h2>
     <div class="langrow"><button class="langbtn" data-lang="en">English</button><button class="langbtn" data-lang="zh">中文</button></div>
     <p data-i18n="firstHint">Open the Guide in the top right. It shows how to search courses, pick sections, and copy your class numbers into SIS.</p>
+    <p class="fine"><span data-i18n="firstAi">Want an AI to help plan? After picking sections, give the ?c=... link from the address bar and the course data to any web-capable local agent; it can check conflicts and propose plans. Details:</span> <a href="#" id="guideAiLink" data-i18n="aiHelp">AI help</a></p>
     <p class="fine" data-i18n="firstStar">If it helps, a star on GitHub is appreciated.</p>
     <div class="actions">
       <a href="https://github.com/Josh-Zhangccc/better-sissearch-source" target="_blank" rel="noopener">
@@ -494,6 +502,26 @@ body.guide-open header a.ghost{opacity:1;pointer-events:auto}
   </div>
 </div>
 
+<!-- AI help modal -->
+<div class="modal" id="aiModal">
+  <div class="sheet">
+    <h2 data-i18n="aiTitle">How a local agent can help you plan</h2>
+    <p data-i18n="aiIntro">Give your timetable link and the public course data to any web-capable local agent. It can check conflicts and compare options; no source download is needed.</p>
+    <ol class="aisteps">
+      <li data-i18n="aiStep1">Pick your sections; the address bar carries a share link ?c=... (class numbers concatenated). Copy that link.</li>
+      <li><span data-i18n="aiStep2">Give the link to a local agent and point it at the course data:</span><br><a id="aiDataLink" href="data/courses.json" target="_blank" rel="noopener">data/courses.json</a></li>
+      <li data-i18n="aiStep3">Add your constraints: target credits, no 8 a.m. classes, fixed commitments (training, work, commute), preferred instructors or times, and which courses to replace.</li>
+      <li data-i18n="aiStep4">Ask it to read the data, check timetable conflicts and propose options. Confirm and enroll in SIS yourself; neither this page nor the agent writes to SIS.</li>
+    </ol>
+    <p class="fine" data-i18n="aiPromptLabel">Example prompt</p>
+    <pre class="aiprompt" id="aiPrompt"></pre>
+    <div class="actions">
+      <button class="ghost" id="aiCopy" data-i18n="aiCopy">Copy example prompt</button>
+      <button class="primary" id="aiOk" data-i18n="gotIt">Got it</button>
+    </div>
+  </div>
+</div>
+
 <!-- fixed block modal -->
 <div class="modal" id="blockModal">
   <div class="sheet">
@@ -547,6 +575,15 @@ const I18N={
   undergraduate:'Undergraduate',masters:"Master's / PhD",
   firstTime:'First time here?',firstHint:'Open the Guide in the top right. It shows how to search courses, pick sections, and copy your class numbers into SIS.',
   firstStar:'If it helps, a star on GitHub is appreciated.',starGithub:'Star on GitHub',
+  firstAi:'Want an AI to help plan? After picking sections, give the ?c=... link from the address bar and the course data to any web-capable local agent; it can check conflicts and propose plans. Details:',
+  aiHelp:'AI help',aiTitle:'How a local agent can help you plan',
+  aiIntro:'Give your timetable link and the public course data to any web-capable local agent. It can check conflicts and compare options; no source download is needed.',
+  aiStep1:'Pick your sections; the address bar carries a share link ?c=... (class numbers concatenated). Copy that link.',
+  aiStep2:'Give the link to a local agent and point it at the course data:',
+  aiStep3:'Add your constraints: target credits, no 8 a.m. classes, fixed commitments (training, work, commute), preferred instructors or times, and which courses to replace.',
+  aiStep4:'Ask it to read the data, check timetable conflicts and propose options. Confirm and enroll in SIS yourself; neither this page nor the agent writes to SIS.',
+  aiPromptLabel:'Example prompt',aiCopy:'Copy example prompt',aiCopied:'Copied ✓',
+  aiPrompt:'Here is my timetable share link: {url}\nCourse data: {data}\nConstraints: 18 credits, no 8 a.m. classes, keep Tuesday after 19:30 free for football training.\nPlease read the data, check conflicts in my current selection and propose 2–3 workable adjustments.',
   gotIt:'Got it',aboutT:'About BetterSISSearch',aboutP:'A read-only course planner for CUHK-SZ students. Search courses, build a timetable, check conflicts, auto-combine sections, keep fixed blocks, and copy the 4-digit class numbers.',conflict:'CONFLICT',selected:'SELECTED',select:'Select',noFixed:'No fixed meeting',
   autoCombine:'Auto-combine',myBlocks:'My fixed blocks',addBlock:'+ Add',noBlocks:'No fixed blocks yet',
   blockT:'Add a fixed block',blockP:'A standing commitment (training, work, commute). It takes up time and is counted in conflicts and auto-combine.',blockName:'Name',blockPh:'Football training, part-time job…',save:'Save',blockRemove:'Remove',blockTimeErr:'End time must be after start time.',blockDefaultName:'Fixed block',blockLabel:'Fixed',
@@ -582,6 +619,15 @@ const I18N={
   undergraduate:'本科',masters:'硕士 / 博士',
   firstTime:'第一次来？',firstHint:'先看右上角的指南。里面讲了怎么搜课、选 section、把 class number 复制到 SIS。',
   firstStar:'觉得有用的话，欢迎去 GitHub 点个 Star。',starGithub:'去 GitHub 点 Star',
+  firstAi:'想让 AI 帮你选课？选好 section 后，把地址栏的 ?c=... 链接和课程数据一起交给能联网的本地 agent，它就能检查冲突、给方案。详细步骤：',
+  aiHelp:'AI 辅助',aiTitle:'如何让本地 Agent 辅助选课',
+  aiIntro:'把课表链接和公开课程数据交给一个能联网的本地 agent，它就能帮你查冲突、比较方案；不需要下载源码。',
+  aiStep1:'在页面上选好 section；地址栏会自动带上分享链接 ?c=...（class number 连写）。复制这个链接。',
+  aiStep2:'把链接交给本地 agent，并告诉它课程数据地址：',
+  aiStep3:'补充你的约束：目标学分、不要早八、固定安排（训练/兼职/通勤）、偏好的教师或时间、想换掉的课。',
+  aiStep4:'让它先读数据、检查时间冲突，再给方案；最终回到 SIS 自行确认，页面和 agent 都不会写入 SIS。',
+  aiPromptLabel:'示例提示词',aiCopy:'复制示例提示词',aiCopied:'已复制 ✓',
+  aiPrompt:'这是我的课表分享链接：{url}\n课程数据：{data}\n约束：18 学分、不要早八、周二 19:30 后留给足球训练。\n请先读数据，检查当前选择的时间冲突，再给我 2-3 个可行调整方案。',
   gotIt:'我知道了',aboutT:'关于 BetterSISSearch',aboutP:'面向 CUHK-SZ 学生的只读选课规划工具。搜课、排表、查冲突、自动组合 section、固定个人安排，复制 4 位 class number。',conflict:'冲突',selected:'已选',select:'选',noFixed:'无固定时间',
   autoCombine:'自动组合',myBlocks:'我的固定安排',addBlock:'+ 添加',noBlocks:'还没有固定安排',
   blockT:'添加固定安排',blockP:'固定占用一段时间（训练、兼职、通勤等），参与冲突判断和自动组合。',blockName:'名称',blockPh:'周二晚足球训练、兼职…',save:'保存',blockRemove:'删除',blockTimeErr:'结束时间要晚于开始时间。',blockDefaultName:'固定安排',blockLabel:'固定',
@@ -609,6 +655,7 @@ function applyI18n(){
   const lb=document.getElementById('langBtn'); if(lb) lb.textContent=t('lang');
   const yv=document.getElementById('yearVal'); if(yv && year) yv.textContent=yearLabel(year);
   const cy=document.getElementById('confYear'); if(cy && year) cy.textContent=yearLabel(year);
+  if(document.getElementById('aiPrompt')) renderAiPrompt();
   document.documentElement.lang=lang==='zh'?'zh-CN':'en';
 }
 
@@ -667,6 +714,19 @@ function selectionFromUrl(){
     p.byType[hit.type]=cn;
   }
   return {selected:[...byCode.values()],missing};
+}
+function siteDataUrl(){ return new URL('data/courses.json',location.href).href; }
+function shareUrlForPrompt(){
+  const base=location.origin+location.pathname;
+  const digits=shareClassNumbers();
+  return base+(digits?'?c='+digits:'?c=CLASS_NUMBERS');
+}
+function buildAiPrompt(){
+  return t('aiPrompt').replace('{url}',shareUrlForPrompt()).replace('{data}',siteDataUrl());
+}
+function renderAiPrompt(){
+  const p=$('#aiPrompt'); if(p) p.textContent=buildAiPrompt();
+  const a=$('#aiDataLink'); if(a) a.href=siteDataUrl();
 }
 function course(code){ return DATA.courses.find(c=>c.code===code); }
 function section(c,cn){ return c.sections.find(s=>s.class_number===cn); }
@@ -1347,6 +1407,19 @@ syncLangBtns();
   };
   $('#aboutOk').onclick=()=>{
     $('#aboutModal').classList.remove('show');
+  };
+  function openAiModal(){
+    renderAiPrompt();
+    $('#aiModal').classList.add('show');
+  }
+  $('#aiBtn').onclick=openAiModal;
+  const guideAiLink=$('#guideAiLink');
+  if(guideAiLink) guideAiLink.onclick=e=>{e.preventDefault();openAiModal();};
+  $('#aiOk').onclick=()=>$('#aiModal').classList.remove('show');
+  $('#aiCopy').onclick=async()=>{
+    await copyText(buildAiPrompt());
+    const b=$('#aiCopy'); b.textContent=t('aiCopied');
+    setTimeout(()=>{b.textContent=t('aiCopy');},1400);
   };
 })();
 </script>
