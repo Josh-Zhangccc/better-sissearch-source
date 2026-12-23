@@ -244,6 +244,6 @@
 ## 十一、2026-12-23：项目整理与上线
 
 1. **项目整理**：项目回到个人项目。删除 `SUBMISSION.md` 与 `assets/about-modal.png`；清理 README、首页、AI 日志、DEV、FEEDBACK 中上一版遗留的活动署名与提交文案；页脚改为「BetterSISSearch · 个人项目 / Personal project」；两张排课截图裁掉旧页脚。
-2. **Star 入口**：首次访问弹窗新增可选的 `Star on GitHub` 次级按钮（源码仓库），主按钮仍是 `Got it`；中英双语文案。
+2. **GitHub 入口**：首次访问弹窗新增可选的 `Star on GitHub` 次级按钮（源码仓库），主按钮仍是 `Got it`；页头新增 GitHub 头像与源码链接；中英双语文案。
 3. **上线**：将 2026-12-23 预刷新快照（903 门课 / 2042 个 section / 75 个 subject，含 Class Detail）发布到 GitHub Pages；同步源码仓库；About 弹窗日期同步到 2026-12-23；教程 Q&A 的课程 / 学科数字与 Class Detail、配对说明同步更新。
 4. **25 日仍待**：按 §10 清缓存重抓 Class Search、重跑 SAI、重抓并合并 Class Detail、复验 MSE 4020 等，再更新线上数据。

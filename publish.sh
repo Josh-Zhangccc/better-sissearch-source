@@ -6,7 +6,7 @@ SRC="$(cd "$(dirname "$0")" && pwd)"
 DST="$SRC/../better-sissearch-pages"
 
 files=(index.html tutorial.html README.md AI_COLLABORATION_LOG.md data/courses.json data/SCRAPE_REPORT.md data/sai_aie1902_spring2027.json data/sai_aie1904_spring2027.json apply_sai.py)
-assets=(fig-confirm.png fig-confirm-dark.png fig-find.png fig-find-dark.png fig-sections.png fig-sections-dark.png sis-cart.png flow-compare.png sis-added.png bettersis-plan.png bettersis-classnumbers.png fig-blocks.png fig-blocks-dark.png fig-auto-modal.png fig-auto-modal-dark.png fig-auto-result.png fig-auto-result-dark.png)
+assets=(fig-confirm.png fig-confirm-dark.png fig-find.png fig-find-dark.png fig-sections.png fig-sections-dark.png sis-cart.png flow-compare.png sis-added.png bettersis-plan.png bettersis-classnumbers.png fig-blocks.png fig-blocks-dark.png fig-auto-modal.png fig-auto-modal-dark.png fig-auto-result.png fig-auto-result-dark.png github-avatar.png)
 
 en_assets=(flow-compare-en.png bettersis-plan-en.png bettersis-classnumbers-en.png)
 

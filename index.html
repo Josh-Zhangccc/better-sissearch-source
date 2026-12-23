@@ -74,6 +74,10 @@ header{height:54px;display:flex;align-items:center;gap:13px;padding:0 18px;
 .brand{font-weight:750;font-size:14.5px;letter-spacing:-.015em;color:var(--ink)}
 .brand .thin{color:var(--muted);font-weight:500}
 .term{font-size:11.5px;color:var(--muted);padding:2px 9px;border:1px solid var(--line-2);border-radius:20px}
+.gh{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-2);background:var(--surface-2);
+  color:var(--ink);border-radius:9px;padding:4px 10px 4px 5px;font-size:12px;text-decoration:none;transition:.15s}
+.gh img{width:24px;height:24px;border-radius:50%;display:block;object-fit:cover}
+.gh:hover{border-color:var(--accent-line);color:#fff}
 .spacer{flex:1}
 button{font-family:inherit}
 .ghost{border:1px solid var(--line-2);background:var(--surface-2);color:var(--ink);border-radius:9px;
@@ -318,6 +322,8 @@ body.guide-open header a.ghost{opacity:1;pointer-events:auto}
   header{position:sticky;top:0;padding:0 10px;gap:8px;height:50px}
   .term{display:none}
   #yearBtn{display:none}
+  .gh-label{display:none}
+  .gh{padding:4px}
   header .ghost{padding:5px 9px;font-size:11.5px}
   header .primary{padding:7px 11px;font-size:11.5px}
   .layout{display:block;height:auto}
@@ -348,6 +354,10 @@ body.guide-open header a.ghost{opacity:1;pointer-events:auto}
   <div class="logo">B</div>
   <div class="brand">Better<span class="thin">SIS</span>Search</div>
   <div class="term" id="term"></div>
+  <a class="gh" href="https://github.com/Josh-Zhangccc/better-sissearch-source" target="_blank" rel="noopener" title="查看源码 / View source on GitHub" aria-label="查看源码 / View source on GitHub">
+    <img src="assets/github-avatar.png" alt="" width="24" height="24">
+    <span class="gh-label" data-i18n="source">Source</span>
+  </a>
   <div class="spacer"></div>
   <button class="ghost" id="langBtn" title="Language">EN</button>
   <button class="ghost" id="themeBtn" title="Toggle light / dark">🌙</button>
@@ -494,7 +504,7 @@ body.guide-open header a.ghost{opacity:1;pointer-events:auto}
 <script>
 const DAYS = ['Mo','Tu','We','Th','Fr'];
 const I18N={
- en:{remove:'Remove',unitCourse:'courses',pinnedTag:'SELECTED',year:'Year',guide:'Guide',about:'About',confirm:'Confirm selection',theme:'Toggle light / dark',lang:'中',
+ en:{remove:'Remove',unitCourse:'courses',pinnedTag:'SELECTED',year:'Year',guide:'Guide',about:'About',source:'Source',confirm:'Confirm selection',theme:'Toggle light / dark',lang:'中',
   searchPh:'Find course code, title, or instructor…',
   subject:'Subject',level:'Level',day:'Day',time:'Time',instructor:'Instructor',reset:'Reset',
   subjectCode:'Subject code',courseLevel:'Course level',dayWithClass:'Day with class',
@@ -525,7 +535,7 @@ const I18N={
   detailDescription:'Description',detailSource:'Source',detailSourceSis:'SIS class detail',
   detailFetched:'fetched {date}',
   detailPairingNote:'Section-level pairing is not provided in this data; confirm the final section combination in SIS.'},
- zh:{remove:'取消选择',unitCourse:'门',pinnedTag:'已选',year:'年级',guide:'指南',about:'关于',confirm:'确认选课',theme:'切换明暗',lang:'EN',
+ zh:{remove:'取消选择',unitCourse:'门',pinnedTag:'已选',year:'年级',guide:'指南',about:'关于',source:'源码',confirm:'确认选课',theme:'切换明暗',lang:'EN',
   searchPh:'搜索课程代码、名称或教师…',
   subject:'学科',level:'年级',day:'星期',time:'时间',instructor:'教师',reset:'重置',
   subjectCode:'学科代码',courseLevel:'课程年级',dayWithClass:'上课星期',
