@@ -23,6 +23,9 @@ and the SIS Class Detail overlay. The published site is deployed from
 | `index.html`, `tutorial.html` | the static site (vanilla JS, no build step) |
 | `assets/`, `assets/en/`, `assets/zh/` | screenshots used by the README and tutorial (en + zh, light + dark) |
 | `data/courses.json` | the term snapshot the site loads (903 courses / 2045 sections) |
+| `data/index.json` | compact course index for AI retrieval (about 56 KB) |
+| `data/instructors.json` | instructor -> open-section course codes (about 27 KB) |
+| `data/subjects/<SUBJECT>.json` | full course records per subject, built by `build_ai_data.py` |
 | `data/parts/<SUBJECT>.json` | parsed per-subject Class Search cache (resumable) |
 | `data/detail_parts/<SUBJECT>_<CATALOG>.json` | parsed SIS Class Detail cache, public fields only |
 | `data/sai_aie*_spring2027.json` | SAI official course pages for the college-run AIE exploration courses |
@@ -31,11 +34,13 @@ and the SIS Class Detail overlay. The published site is deployed from
 | `scrape_aie_closed.py` | adds the closed AIE1902 / AIE1904 sections from all-seats Class Search (`status: Closed`); read-only |
 | `scrape_details.py` | read-only SIS Class Detail fetch, parse, cache and merge into `data/courses.json` |
 | `apply_sai.py` | overlays the SAI time/lecturer data onto `data/courses.json` |
+| `build_ai_data.py` | builds `data/index.json`, `data/instructors.json` and `data/subjects/*.json` from `data/courses.json` |
 | `verify.py`, `verify2.py` | live independent completeness checks (read-only SIS) |
 | `verify_details.py` | offline checks for Class Detail schema, coverage, text retention, caches and raw-HTML leakage |
 | `tests/` | offline unit tests for the detail parser / detail scraper helpers |
 | `server.py` | local static server with anonymous visit counting (dev only) |
 | `publish.sh` | copies site files into the Pages repo and pushes |
+| `llms.txt` | agent-facing data guide: schema, retrieval recipes and boundaries |
 | `AI_COLLABORATION_LOG.md` | the history of the build and AI collaboration |
 
 ## Refreshing the data
@@ -73,7 +78,11 @@ $PY scrape_details.py --limit 5          # sample only
 $PY scrape_details.py --refresh          # ignore the parsed-detail cache
 $PY scrape_details.py --no-write         # refresh the cache only
 
-# 4) Verification
+# 4) AI retrieval slices (compact index + per-subject files; do not load
+#    data/courses.json into a chat — it is about 1.6 MB)
+python3 build_ai_data.py
+
+# 5) Verification
 $PY -m unittest discover -s tests -v
 python3 verify_details.py                # offline, recomputable from cache
 $PY verify.py                            # live read-only component checks
@@ -142,10 +151,12 @@ fallbacks, DDA 6110 required TUT not open, MSE 4020 class-number drift).
    AIE1902 / AIE1904 sections (16 open + 3 closed) have SAI data.
 3. Run `scrape_details.py` (cache is invalidated by the new `snapshot_date`);
    confirm `detail_meta.courses_with_detail == count`.
-4. Run the unit tests, `verify_details.py`, `verify.py`, `verify2.py`.
-5. Update the snapshot date/counts in `README.md`, `data/SCRAPE_REPORT.md`
+4. Run `build_ai_data.py` so `data/index.json`, `data/instructors.json` and
+   `data/subjects/*.json` match the refreshed snapshot.
+5. Run the unit tests, `verify_details.py`, `verify.py`, `verify2.py`.
+6. Update the snapshot date/counts in `README.md`, `data/SCRAPE_REPORT.md`
    §10, and the static date/fine print in `index.html`'s About dialog.
-6. Check the final diff / repository for raw SIS HTML, PII, credentials and
+7. Check the final diff / repository for raw SIS HTML, PII, credentials and
    stray backup files before updating the live site. Do not publish the final
    snapshot until this checklist is done.
 

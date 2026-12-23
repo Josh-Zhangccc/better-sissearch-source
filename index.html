@@ -506,12 +506,12 @@ body.guide-open header a.ghost{opacity:1;pointer-events:auto}
 <div class="modal" id="aiModal">
   <div class="sheet">
     <h2 data-i18n="aiTitle">How a local agent can help you plan</h2>
-    <p data-i18n="aiIntro">Give the course selection page and the public course data to any web-capable local agent. It can learn your constraints and return a visual timetable link; no source download is needed.</p>
+    <p data-i18n="aiIntro">Give the course selection page and the public data guide to any web-capable local agent. It can learn your constraints and return a visual timetable link; no source download is needed.</p>
     <ol class="aisteps">
-      <li><span data-i18n="aiStep1">Send the example prompt to a web-capable local agent. It includes the course selection page and the course data address:</span><br><a id="aiDataLink" href="data/courses.json" target="_blank" rel="noopener">data/courses.json</a></li>
-      <li data-i18n="aiStep2">The agent needs to learn your constraints: scheduling, instructor preferences, major requirements, credit load, etc.</li>
-      <li data-i18n="aiStep3">It should return a link with ?c=...; opening that link shows the visual timetable. You can also send your current timetable share link as a starting point.</li>
-      <li data-i18n="aiStep4">Confirm the plan and enroll in SIS yourself; neither this page nor the agent writes to SIS.</li>
+      <li><span data-i18n="aiStep1">Send the example prompt to a web-capable local agent. It includes the course selection page, data guide and compact course index:</span><br><a id="aiGuideLink" href="llms.txt" target="_blank" rel="noopener">llms.txt</a> · <a id="aiIndexLink" href="data/index.json" target="_blank" rel="noopener">data/index.json</a></li>
+      <li data-i18n="aiStep2">The agent should read llms.txt, use data/index.json or data/instructors.json to find courses, then fetch only the relevant data/subjects/<SUBJECT>.json files. Do not load the full data/courses.json into context.</li>
+      <li data-i18n="aiStep3">The agent needs to learn your constraints: scheduling, instructor preferences, major requirements, credit load, etc.</li>
+      <li data-i18n="aiStep4">It should return a link with ?c=...; opening it shows the visual timetable. You can also send your current timetable share link as a starting point. Confirm the plan and enroll in SIS yourself; neither this page nor the agent writes to SIS.</li>
     </ol>
     <p class="fine" data-i18n="aiPromptLabel">Example prompt</p>
     <pre class="aiprompt" id="aiPrompt"></pre>
@@ -577,13 +577,13 @@ const I18N={
   firstStar:'If it helps, a star on GitHub is appreciated.',starGithub:'Star on GitHub',
   firstAi:'Want an AI to help plan? Open AI help in the top right, copy the example prompt and send it to a web-capable local agent. It learns your constraints and returns a link to a visual timetable.',
   aiHelp:'AI help',aiTitle:'How a local agent can help you plan',
-  aiIntro:'Give the course selection page and the public course data to any web-capable local agent. It can learn your constraints and return a visual timetable link; no source download is needed.',
-  aiStep1:'Send the example prompt to a web-capable local agent. It includes the course selection page and the course data address:',
-  aiStep2:'The agent needs to learn your constraints: scheduling, instructor preferences, major requirements, credit load, etc.',
-  aiStep3:'It should return a link with ?c=...; opening that link shows the visual timetable. You can also send your current timetable share link as a starting point.',
-  aiStep4:'Confirm the plan and enroll in SIS yourself; neither this page nor the agent writes to SIS.',
+  aiIntro:'Give the course selection page and the public data guide to any web-capable local agent. It can learn your constraints and return a visual timetable link; no source download is needed.',
+  aiStep1:'Send the example prompt to a web-capable local agent. It includes the course selection page, data guide and compact course index:',
+  aiStep2:'The agent should read llms.txt, use data/index.json or data/instructors.json to find courses, then fetch only the relevant data/subjects/<SUBJECT>.json files. Do not load the full data/courses.json into context.',
+  aiStep3:'The agent needs to learn your constraints: scheduling, instructor preferences, major requirements, credit load, etc.',
+  aiStep4:'It should return a link with ?c=...; opening it shows the visual timetable. You can also send your current timetable share link as a starting point. Confirm the plan and enroll in SIS yourself; neither this page nor the agent writes to SIS.',
   aiPromptLabel:'Example prompt',aiCopy:'Copy example prompt',aiCopied:'Copied ✓',
-  aiPrompt:'I need your help planning my courses.\nCourse selection page: {base}\nCourse data: {data}\n\nYou need to learn the constraints for course selection: scheduling constraints, instructor preferences, major requirements, credit load, etc., to help with course selection.\n\nYou should return a link, for example: {base}?c=29832844\nHere ?c= is a set of 4-digit class numbers looked up in the course data JSON (each 4 digits, concatenated); this link gives the user a visual timetable.',
+  aiPrompt:'I need your help planning my courses.\nCourse selection page: {base}\nCourse data index: {index}\nData guide: {guide}\n\nYou need to learn the constraints for course selection: scheduling constraints, instructor preferences, major requirements, credit load, etc., to help with course selection.\nRead the data guide first and retrieve course data on demand; do not load the full data/courses.json (about 1.6 MB) at once.\n\nYou should return a link, for example: {base}?c=29832844\nHere ?c= is a set of 4-digit class numbers looked up in the course data (each 4 digits, concatenated); this link gives a visual timetable.',
   gotIt:'Got it',aboutT:'About BetterSISSearch',aboutP:'A read-only course planner for CUHK-SZ students. Search courses, build a timetable, check conflicts, auto-combine sections, keep fixed blocks, and copy the 4-digit class numbers.',conflict:'CONFLICT',selected:'SELECTED',select:'Select',noFixed:'No fixed meeting',
   autoCombine:'Auto-combine',myBlocks:'My fixed blocks',addBlock:'+ Add',noBlocks:'No fixed blocks yet',
   blockT:'Add a fixed block',blockP:'A standing commitment (training, work, commute). It takes up time and is counted in conflicts and auto-combine.',blockName:'Name',blockPh:'Football training, part-time job…',save:'Save',blockRemove:'Remove',blockTimeErr:'End time must be after start time.',blockDefaultName:'Fixed block',blockLabel:'Fixed',
@@ -621,13 +621,13 @@ const I18N={
   firstStar:'觉得有用的话，欢迎去 GitHub 点个 Star。',starGithub:'去 GitHub 点 Star',
   firstAi:'想让 AI 帮你选课？点右上角的「AI 辅助」，复制示例提示词发给能联网的本地 agent，它会先了解你的约束，再返回可视化课表链接。详细步骤：',
   aiHelp:'AI 辅助',aiTitle:'如何让本地 Agent 辅助选课',
-  aiIntro:'把选课链接和公开课程数据交给一个能联网的本地 agent，它会了解你的约束并返回可视化课表链接；不需要下载源码。',
-  aiStep1:'把示例提示词发给能联网的本地 agent。提示词里已经包含选课链接和课程数据地址：',
-  aiStep2:'Agent 需要先了解你的约束：时间约束、教授偏好、专业要求、学分数量等。',
-  aiStep3:'它应当返回一个带 ?c=... 的链接；打开即可看到可视化课表。也可以先把你当前的课表分享链接发给它作为起点。',
-  aiStep4:'确认方案后回到 SIS 自行加课；页面和 agent 都不会写入 SIS。',
+  aiIntro:'把选课链接和公开数据说明交给一个能联网的本地 agent，它会了解你的约束并返回可视化课表链接；不需要下载源码。',
+  aiStep1:'把示例提示词发给能联网的本地 agent。提示词里包含选课链接、数据说明和课程索引：',
+  aiStep2:'Agent 先阅读 llms.txt，用 data/index.json 或 data/instructors.json 定位课程，再只读取相关的 data/subjects/<SUBJECT>.json；不要一次性读取完整的 data/courses.json。',
+  aiStep3:'Agent 需要先了解你的约束：时间约束、教授偏好、专业要求、学分数量等。',
+  aiStep4:'它应当返回一个带 ?c=... 的链接；打开即可看到可视化课表。也可以先把你当前的课表分享链接发给它作为起点。确认方案后回到 SIS 自行加课；页面和 agent 都不会写入 SIS。',
   aiPromptLabel:'示例提示词',aiCopy:'复制示例提示词',aiCopied:'已复制 ✓',
-  aiPrompt:'我需要你帮我辅助选课\n选课链接：{base}\n课程数据：{data}\n\n你需要了解用户关于选课的约束：时间约束，教授偏好，专业要求，学分数量等，以辅助用户进行选课\n\n你应当返回链接，例如：{base}?c=29832844\n其中 ?c= 是在课程数据 JSON 中查询到的、由若干四位数字组成的 class number 集合（每个 4 位，多个直接连写），这将直接给用户可视化的课表信息',
+  aiPrompt:'我需要你帮我辅助选课\n选课链接：{base}\n课程数据索引：{index}\n数据说明：{guide}\n\n你需要了解用户关于选课的约束：时间约束，教授偏好，专业要求，学分数量等，以辅助用户进行选课\n请先阅读数据说明，按需检索课程数据，不要一次性读取完整的 data/courses.json（约 1.6MB）。\n\n你应当返回链接，例如：{base}?c=29832844\n其中 ?c= 是由若干四位数字组成的 class number 集合（每个 4 位，多个直接连写），这将直接给用户可视化的课表信息',
   gotIt:'我知道了',aboutT:'关于 BetterSISSearch',aboutP:'面向 CUHK-SZ 学生的只读选课规划工具。搜课、排表、查冲突、自动组合 section、固定个人安排，复制 4 位 class number。',conflict:'冲突',selected:'已选',select:'选',noFixed:'无固定时间',
   autoCombine:'自动组合',myBlocks:'我的固定安排',addBlock:'+ 添加',noBlocks:'还没有固定安排',
   blockT:'添加固定安排',blockP:'固定占用一段时间（训练、兼职、通勤等），参与冲突判断和自动组合。',blockName:'名称',blockPh:'周二晚足球训练、兼职…',save:'保存',blockRemove:'删除',blockTimeErr:'结束时间要晚于开始时间。',blockDefaultName:'固定安排',blockLabel:'固定',
@@ -715,14 +715,18 @@ function selectionFromUrl(){
   }
   return {selected:[...byCode.values()],missing};
 }
-function siteDataUrl(){ return new URL('data/courses.json',location.href).href; }
 function siteBaseUrl(){ return location.origin+location.pathname; }
+function siteIndexUrl(){ return new URL('data/index.json',location.href).href; }
+function siteGuideUrl(){ return new URL('llms.txt',location.href).href; }
 function buildAiPrompt(){
-  return t('aiPrompt').split('{base}').join(siteBaseUrl()).replace('{data}',siteDataUrl());
+  return t('aiPrompt').split('{base}').join(siteBaseUrl())
+    .replace('{index}',siteIndexUrl())
+    .replace('{guide}',siteGuideUrl());
 }
 function renderAiPrompt(){
   const p=$('#aiPrompt'); if(p) p.textContent=buildAiPrompt();
-  const a=$('#aiDataLink'); if(a) a.href=siteDataUrl();
+  const g=$('#aiGuideLink'); if(g) g.href=siteGuideUrl();
+  const i=$('#aiIndexLink'); if(i) i.href=siteIndexUrl();
 }
 function course(code){ return DATA.courses.find(c=>c.code===code); }
 function section(c,cn){ return c.sections.find(s=>s.class_number===cn); }

@@ -291,5 +291,6 @@ AIE1902 / AIE1904 特殊：SIS 当前 open 16 个、closed 3 个（AIE1902 S02�
 1. 将 2026-12-23 快照 / 缓存移出工作副本（或删除），用 `scrape_full.py` 全量重抓 Class Search；不要复用 `data/parts` 旧缓存。
 2. 运行 `scrape_aie_closed.py`，再重跑 `apply_sai.py`。
 3. 重新抓取 Class Detail（`scrape_details.py` 会在 `snapshot_date` 变新后自动拒绝旧日期缓存；可用 `--refresh` 强制重抓），再合并。
-4. 运行 `verify.py`、`verify2.py`、`verify_details.py` 与全部单元测试；重新检查 MSE 4020 的 class number 不一致。
-5. 更新 README / About 弹窗中的快照日期与数字，确认无误后更新线上数据。
+4. 运行 `build_ai_data.py`，重建 `data/index.json`、`data/instructors.json` 与 `data/subjects/*.json`。
+5. 运行 `verify.py`、`verify2.py`、`verify_details.py` 与全部单元测试；重新检查 MSE 4020 的 class number 不一致。
+6. 更新 README / About 弹窗中的快照日期与数字，确认无误后更新线上数据。

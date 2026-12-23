@@ -1,0 +1,126 @@
+# BetterSISSearch data guide for agents
+
+Base site: https://josh-zhangccc.github.io/better-sissearch/
+Term: 2026-27 Term 2. The `snapshot_date` is in each JSON file. SIS is authoritative.
+
+## Read this first
+
+Do NOT load `data/courses.json` (about 1.6 MB) into a chat context. Use the
+smallest slice needed:
+
+- `data/index.json` (~60 KB): compact array index of every course plus a
+  subject -> file map.
+- `data/instructors.json` (~30 KB): instructor -> course codes, open sections
+  only. `Staff` means SIS has not published an instructor name yet.
+- `data/subjects/<SUBJECT>.json` (under ~100 KB each): full records for one
+  subject, including sections, times, instructors, closed markers and class
+  details.
+
+## Retrieval recipes
+
+- Known course code, e.g. `AIE 3007`: the subject is the first token; fetch
+  `data/subjects/AIE.json`.
+- Known instructor: fetch `data/instructors.json`, then fetch only the subject
+  files needed for the returned course codes.
+- Title / keyword search: fetch `data/index.json`, or the relevant subject
+  files directly.
+- Need sections, times, rooms or requirements: fetch the relevant
+  `data/subjects/<SUBJECT>.json`.
+- Do not fetch the full snapshot for a single course or subject.
+
+## File shapes
+
+### data/index.json
+
+```json
+{
+  "term": "2026-27 Term 2",
+  "snapshot_date": "2026-12-23",
+  "source": "sis-class-search",
+  "count": 903,
+  "fields": ["code", "title", "subject", "units", "open", "closed"],
+  "subjects": {
+    "AIE": {"courses": 24, "file": "data/subjects/AIE.json"}
+  },
+  "courses": [
+    ["AIE 3007", "Machine Learning and Application", "AIE", 3, 4, 0]
+  ]
+}
+```
+
+### data/instructors.json
+
+```json
+{
+  "term": "2026-27 Term 2",
+  "snapshot_date": "2026-12-23",
+  "instructors": {"Ming LI": ["AIE 3203"]},
+  "note": "Instructor -> course codes, open sections only."
+}
+```
+
+### data/subjects/<SUBJECT>.json
+
+```json
+{
+  "term": "2026-27 Term 2",
+  "snapshot_date": "2026-12-23",
+  "subject": "AIE",
+  "courses": [{
+    "code": "AIE 1904",
+    "subject": "AIE",
+    "catalog": "1904",
+    "title": "AI Exploration IV",
+    "sections": [{
+      "class_number": "2986",
+      "section": "S04",
+      "type": "SUP",
+      "meetings": [{"day": "We", "start": "13:30", "end": "15:30",
+                    "raw": "We 1:30PM - 3:30PM"}],
+      "room": "Teaching A Bldg 314",
+      "instructor": "凌内文",
+      "status": "Closed"
+    }],
+    "detail": {
+      "units": 2,
+      "components": [{"type": "SUP", "label": "Supervision", "required": true}],
+      "required_components": ["SUP"],
+      "requirements": [{"kind": "target_students", "text": "..."}],
+      "requirements_text": "...",
+      "grading": "Graded",
+      "instruction_mode": "In Person",
+      "medium_of_instruction": "English",
+      "class_dates": "01/11/2027 - 05/14/2027",
+      "description": "...",
+      "sample_section": "S01-SUP(2983)",
+      "source": "sis-class-detail",
+      "fetched_at": "2026-12-23"
+    }
+  }]
+}
+```
+
+Notes:
+
+- A section with `"status": "Closed"` is reference-only. A missing `status`
+  means it was in the open snapshot.
+- `detail` is optional and course-level. `components` / `required_components`
+  and enrollment requirements do not identify which section pairs with which
+  other section; SIS publishes no section-level LEC<->TUT pairing.
+- No seat/capacity data is included.
+
+## Making a share link
+
+- Choose sections and collect their 4-digit `class_number` strings. Skip
+  closed sections.
+- Concatenate the class numbers in order and append them as `?c=`:
+  `https://josh-zhangccc.github.io/better-sissearch/?c=29832844`
+- Opening that link restores the selected sections in the planner.
+
+## Boundaries
+
+- Static read-only snapshot. No login, no cart/enroll/drop, no SIS writes.
+  Do not promise enrollment; SIS decides.
+- Some courses have target-student or year restrictions. Show them as
+  requirements; eligibility is still decided by SIS.
+- Closed sections are listed for reference only.

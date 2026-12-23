@@ -74,7 +74,8 @@ BetterSISSearch 是一个面向 CUHK-SZ 学生的选课排表器。查课、排�
 - 运行时不需要 SIS，也不需要登录。全部数据随站点静态分发。
 - 已知局限：不提供容量信息；`components` / `required_components` 与 Enrollment Requirements 都是**课程级**，不表示哪个 LEC 与哪个 TUT 绑定。SIS 可读页面不提供 section 级 LEC↔TUT 配对；站点不编造配对，先按类型选 section，组合是否有效以 SIS 校验为准。部分课程有学院/年级限制（如 AIE 探索课），站点不校验选课资格，以 SIS 为准。
 - 课程详情字段来自 SIS 页面原文：需求文本按原文保留，分类（目标学生 / 先修 / 共修 / 互斥 / 其它）只是展示辅助。`Seminar` 等无法映射到 section 类型码的组件保留 label 并记录在 `detail_meta.notes`；`DDA 6110` 的必选 TUT 在当前 Class Search 中没有 open section，也如实注明。
-- 分享与 AI：选中的 class number 会连写进 URL 的 `c` 参数；课程目录公开在 `data/courses.json`。AI / 脚本只要能联网读这两个入口即可，无需下载源码。`c` 里的关闭或不存在 class number 会被跳过并提示，本地已选状态不会被覆盖，直到用户改动。
+- 分享与 AI：选中的 class number 会连写进 URL 的 `c` 参数；AI / 脚本可直接读 URL，无需下载源码。`c` 里的关闭或不存在 class number 会被跳过并提示，本地已选状态不会被覆盖，直到用户改动。
+- AI 数据入口：`llms.txt` 给出数据格式、字段与按需检索方法；`data/index.json` 是紧凑课程索引（约 56 KB）；`data/instructors.json` 是教师 → 课程代码（仅 open 班，约 27 KB）；`data/subjects/<SUBJECT>.json` 是分科完整数据（每个通常 < 90 KB）。完整 `data/courses.json` 约 1.6 MB，不建议一次性加载到模型。
 
 ### 隐私
 
@@ -184,6 +185,8 @@ No login. Nothing is written to SIS. No course data is modified.
 - Static data. No SIS access at runtime, no login.
 - Known limits: no seat capacity; `components` / `required_components` and Enrollment Requirements are **course-level** and do not say which LEC is bound to which TUT. Readable SIS pages expose no section-level LEC↔TUT pairing; this site does not invent one — pick sections by type and let SIS validate the combination. Some courses are restricted to a college or year (e.g. the AIE exploration courses); eligibility is not checked here, SIS decides.
 - Detail text is kept as written on SIS: requirement lines are preserved verbatim; the five display groups (target students / prerequisite / corequisite / exclusion / other) are only a reading aid. Components whose labels cannot be mapped to a section type code (e.g. `Seminar`) keep their label and are recorded in `detail_meta.notes`; `DDA 6110` requires a TUT with no open section in the current Class Search snapshot, which is also recorded.
+- Share and AI: selected class numbers are concatenated in the URL `c` parameter; AI / scripts can read that URL without downloading source. Closed or unknown class numbers in `c` are skipped with a notice; local selections are not overwritten until the user edits them.
+- AI data layers: `llms.txt` documents the format, fields and on-demand retrieval; `data/index.json` is a compact course index (~56 KB); `data/instructors.json` maps instructors to course codes (open sections only, ~27 KB); `data/subjects/<SUBJECT>.json` holds full course records per subject (usually <90 KB each). The full `data/courses.json` (~1.6 MB) should not be loaded into a model at once.
 
 ### Privacy
 
