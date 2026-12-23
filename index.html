@@ -540,6 +540,7 @@ const I18N={
   classNumbers:'Your class numbers',pasteHint:'Paste each number into the SIS enrollment cart, one at a time. Confirmed for',
   back:'Back',copyAll:'Copy all',copyNext:'Copy next',copy:'Copy',done:'Done',copyAllNote:'Copy all (optional)',copied:'Copied ✓',
   openSis:'Open SIS',openVpn:'VPN (off-campus)',
+  shareMissing:'{n} class number(s) from the link are no longer selectable.',
   snapshot:'Course data is a static snapshot. Final availability is decided by SIS.',assocNote:'For courses with LEC and TUT, SIS checks whether the combination is valid.',
   yearQ:'What is your year of study?',yearHint:'Asked once, so you never have to pick it again in the SIS course search.',
   y1:'Year 1',y2:'Year 2',y3:'Year 3',y4:'Year 4',postgrad:'Postgraduate',
@@ -574,6 +575,7 @@ const I18N={
   classNumbers:'你的 class number',pasteHint:'逐个粘贴到 SIS 选课购物车。年级：',
   back:'返回',copyAll:'全部复制',copyNext:'复制下一个',copy:'复制',done:'完成',copyAllNote:'全部复制（备用）',copied:'已复制 ✓',
   openSis:'打开 SIS',openVpn:'VPN（校外）',
+  shareMissing:'链接里有 {n} 个 class number 已不可选。',
   snapshot:'课程数据为静态快照，最终以 SIS 为准。',assocNote:'含 LEC 和 TUT 的课程，组合是否有效以 SIS 校验为准。',
   yearQ:'你的年级？',yearHint:'只需选择一次，之后不用在 SIS 里重复选。',
   y1:'大一',y2:'大二',y3:'大三',y4:'大四',postgrad:'研究生',
@@ -631,6 +633,41 @@ const toMin = t => { const [h,m]=t.split(':').map(Number); return h*60+m; };
 const pad = n => String(n).padStart(2,'0');
 
 function saveSel(){ localStorage.setItem(LS.sel, JSON.stringify(selected)); }
+function shareClassNumbers(){
+  return [...new Set(selected.flatMap(p=>Object.values(p.byType||{})))].sort().join('');
+}
+function syncShareUrl(){
+  try{
+    const url=new URL(location.href);
+    const digits=shareClassNumbers();
+    if(digits) url.searchParams.set('c',digits);
+    else url.searchParams.delete('c');
+    const next=url.pathname+url.search+url.hash;
+    const cur=location.pathname+location.search+location.hash;
+    if(next!==cur) history.replaceState(null,'',next);
+  }catch(e){}
+}
+function selectionFromUrl(){
+  const raw=new URLSearchParams(location.search).get('c');
+  if(raw==null) return null;
+  const digits=raw.replace(/\D+/g,'');
+  const wanted=[];
+  for(let i=0;i+4<=digits.length;i+=4) wanted.push(digits.slice(i,i+4));
+  const lookup=new Map();
+  for(const c of DATA.courses) for(const s of c.sections){
+    if(s.status!=='Closed') lookup.set(s.class_number,{code:c.code,type:s.type});
+  }
+  const byCode=new Map();
+  const missing=[];
+  for(const cn of wanted){
+    const hit=lookup.get(cn);
+    if(!hit){ missing.push(cn); continue; }
+    let p=byCode.get(hit.code);
+    if(!p){ p={code:hit.code,byType:{}}; byCode.set(hit.code,p); }
+    p.byType[hit.type]=cn;
+  }
+  return {selected:[...byCode.values()],missing};
+}
 function course(code){ return DATA.courses.find(c=>c.code===code); }
 function section(c,cn){ return c.sections.find(s=>s.class_number===cn); }
 function meetingsOf(p){ return pickedSections(p.code).flatMap(x=>x.section.meetings); }
@@ -1158,7 +1195,7 @@ document.querySelector('aside.mid').addEventListener('click', e=>{
   if(e.target.closest('.secrow, .dreqline, .dinfo')) return;
   if(currentCode){ currentCode=null; renderAll(); }
 });
-function renderAll(){renderPinned();renderBlocks();renderList();renderDetail();renderGrid();$('#confirmBtn').disabled=!selected.length;$('#autoBtn').disabled=!selected.length;}
+function renderAll(){renderPinned();renderBlocks();renderList();renderDetail();renderGrid();$('#confirmBtn').disabled=!selected.length;$('#autoBtn').disabled=!selected.length;syncShareUrl();}
 
 /* ---------------- confirm ---------------- */
 let codeRows=[];
@@ -1281,6 +1318,9 @@ syncLangBtns();
     }
   });
   selected=selected.filter(p=>p.byType && Object.keys(p.byType).length);
+  const shared=selectionFromUrl();
+  let missingShared=0;
+  if(shared){ selected=shared.selected; missingShared=shared.missing.length; }
   $('#term').textContent=`${DATA.term} · ${DATA.count} courses`;
   const seenGuide=localStorage.getItem('bss.seenGuide');
   if(seenGuide){
@@ -1292,6 +1332,7 @@ syncLangBtns();
     document.querySelector('a[href="tutorial.html"]').classList.add('ring');
   }
   buildFilters(); applyI18n(); renderAll();
+  if(missingShared) setTimeout(()=>toast(t('shareMissing').replace('{n}',String(missingShared))),400);
   $('#q').addEventListener('input',renderList);
   $('#guideOk').onclick=()=>{
     localStorage.setItem('bss.seenGuide','1');

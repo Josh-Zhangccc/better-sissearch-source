@@ -59,6 +59,7 @@ BetterSISSearch 是一个面向 CUHK-SZ 学生的选课排表器。查课、排�
 6. 有固定安排（如周二晚足球训练）时，点「我的固定安排 → + 添加」占用一段时间；它会显示在课表里，并参与冲突判断和自动组合。
 7. 确认选择。每个 class number 都能单独复制，按 SIS 的顺序逐个粘贴到 Enrollment Shopping Cart 的 Enter Class Nbr；确认弹窗底部可直接跳转到 SIS 或校外 VPN。
 8. 教程（含截图）：`tutorial.html`
+9. 分享课表：选中课程后，地址栏会自动带上 `?c=...`（class number 连写，例如 `?c=29832844`）；复制地址栏发出，对方打开就能恢复同一张课表。GitHub Pages 上使用 query 链接，不使用 `/29832844/` 这种无文件路径。
 
 无需登录。不写 SIS。不修改任何课程数据。
 
@@ -72,6 +73,7 @@ BetterSISSearch 是一个面向 CUHK-SZ 学生的选课排表器。查课、排�
 - 运行时不需要 SIS，也不需要登录。全部数据随站点静态分发。
 - 已知局限：不提供容量信息；`components` / `required_components` 与 Enrollment Requirements 都是**课程级**，不表示哪个 LEC 与哪个 TUT 绑定。SIS 可读页面不提供 section 级 LEC↔TUT 配对；站点不编造配对，先按类型选 section，组合是否有效以 SIS 校验为准。部分课程有学院/年级限制（如 AIE 探索课），站点不校验选课资格，以 SIS 为准。
 - 课程详情字段来自 SIS 页面原文：需求文本按原文保留，分类（目标学生 / 先修 / 共修 / 互斥 / 其它）只是展示辅助。`Seminar` 等无法映射到 section 类型码的组件保留 label 并记录在 `detail_meta.notes`；`DDA 6110` 的必选 TUT 在当前 Class Search 中没有 open section，也如实注明。
+- 分享与 AI：选中的 class number 会连写进 URL 的 `c` 参数；课程目录公开在 `data/courses.json`。没有工作区或源码的 AI / 脚本可以直接读这两个入口。`c` 里的关闭或不存在 class number 会被跳过并提示，本地已选状态不会被覆盖，直到用户改动。
 
 ### 隐私
 
@@ -166,6 +168,7 @@ A senior classmate's test: with the courses already known, **10 minutes** to bui
 6. For a standing commitment (Tuesday football, a part-time job), use **My fixed blocks → + Add**; the block shows on the timetable and takes part in conflict checks and Auto-combine.
 7. Confirm. Copy each class number separately, then enter them one by one in the SIS Enrollment Shopping Cart (Enter Class Nbr). The bottom of the confirm dialog has quick links to SIS and the off-campus VPN.
 8. Tutorial with screenshots: `tutorial.html`
+9. Share a schedule: after selecting sections, the address bar carries `?c=...` (class numbers concatenated, e.g. `?c=29832844`); copy the URL and the same timetable opens for whoever receives it. GitHub Pages uses the query form, not a file-less path like `/29832844/`.
 
 No login. Nothing is written to SIS. No course data is modified.
 
