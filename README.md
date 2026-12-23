@@ -52,7 +52,7 @@ BetterSISSearch 是一个面向 CUHK-SZ 学生的选课排表器。查课、排�
 ### 怎么用
 
 1. 打开页面。首次进入按提示选择年级。可以切换中英文和明暗主题。
-2. 左侧搜索：课程编码、课名、教师。筛选：学科、层级、星期、时段、教师。
+2. 左侧搜索：课程编码、课名、教师（支持完整姓名和中文名）。筛选：学科、层级、星期、时段、教师；教师筛选面板可按姓名搜索，并按开课数排序。
 3. 点击课程，查看它的 section。有 SIS Class Detail 的课程还会显示学分、必选组件、选课要求与课程简介；这些是课程级信息，section 级配对以 SIS 校验为准。实线是已排入课表的 section，虚线是其他可选 section。时间重叠会标红。AIE1902 / AIE1904 额外列出 SIS 当前 closed 的 section（标为 Closed，仅供查看，不能选择，也不参与自动组合）。
 4. 在重叠区域重复点击，可以在几个冲突 section 之间循环切换。点击空白处取消选中。
 5. 点「自动组合」：工具遍历已选课程的 section，给出一组互不冲突的安排；勾选「不要早八」会排除 09:00 前开始的时间。结果直接落到课表，旁边有「撤销」。
@@ -159,7 +159,7 @@ A senior classmate's test: with the courses already known, **10 minutes** to bui
 ### How to use
 
 1. Open the page. Pick your year on the first visit. Switch language and theme if needed.
-2. Search on the left: course code, title, instructor. Filter by subject, level, weekday, time and instructor.
+2. Search on the left: course code, title, instructor (full names and Chinese names work). Filter by subject, level, weekday, time and instructor; the instructor panel has its own search box and sorts by course count.
 3. Click a course to see its sections. When SIS Class Detail is available, the panel also shows units, required components, enrollment requirements and the description; all of these are course-level, and section pairing is still verified by SIS. Solid blocks are scheduled sections. Dashed blocks are alternatives. Overlaps turn red. AIE1902 / AIE1904 also list sections SIS currently marks closed (shown as Closed, reference only — they cannot be selected or used by Auto-combine).
 4. Click an overlapping area again to cycle through conflicting sections. Click empty space to clear the selection.
 5. Click **Auto-combine**: it walks the sections of the selected courses and returns a clash-free set; the no-morning option drops anything starting before 09:00. The result lands on the timetable, with an Undo next to it.

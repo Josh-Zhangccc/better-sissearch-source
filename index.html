@@ -125,6 +125,11 @@ main{padding:14px;overflow:auto;background:var(--bg)}
 .panel label{display:flex;align-items:center;gap:8px;font-size:12px;padding:3px 2px;color:var(--ink);cursor:pointer}
 .panel input{accent-color:var(--accent);width:13px;height:13px}
 .panel .hint{font-size:11px;color:var(--muted);padding:2px 2px 6px}
+.panel .ifilter{width:100%;box-sizing:border-box;margin:0 0 6px;padding:6px 8px;
+  border:1px solid var(--line-2);border-radius:7px;background:var(--surface);color:var(--ink);
+  font-size:12px;outline:none}
+.panel .ifilter:focus{border-color:var(--accent-line);box-shadow:0 0 0 2px var(--accent-soft)}
+.panel .icount{margin-left:auto;font-size:10.5px;color:var(--muted);font-weight:500}
 .trange{display:flex;align-items:center;gap:7px;padding:3px 2px 6px}
 .trange select{flex:1;padding:5px 7px;border:1px solid var(--line-2);border-radius:7px;background:var(--surface);color:var(--ink);font-size:12px}
 .trange span{font-size:11px;color:var(--muted)}
@@ -524,6 +529,7 @@ const I18N={
  en:{remove:'Remove',unitCourse:'courses',pinnedTag:'SELECTED',year:'Year',guide:'Guide',about:'About',source:'Source',confirm:'Confirm selection',theme:'Toggle light / dark',lang:'中',
   searchPh:'Find course code, title, or instructor…',
   subject:'Subject',level:'Level',day:'Day',time:'Time',instructor:'Instructor',reset:'Reset',
+  instructorSearch:'Search instructors…',noInstructor:'No matching instructors',
   subjectCode:'Subject code',courseLevel:'Course level',dayWithClass:'Day with class',
   fullyInside:'Show courses fully inside',from:'from',to:'to',
   pinned:'Selected',noCourses:'No courses selected yet',courses:'Courses',
@@ -557,6 +563,7 @@ const I18N={
  zh:{remove:'取消选择',unitCourse:'门',pinnedTag:'已选',year:'年级',guide:'指南',about:'关于',source:'源码',confirm:'确认选课',theme:'切换明暗',lang:'EN',
   searchPh:'搜索课程代码、名称或教师…',
   subject:'学科',level:'年级',day:'星期',time:'时间',instructor:'教师',reset:'重置',
+  instructorSearch:'搜索教师…',noInstructor:'没有匹配的教师',
   subjectCode:'学科代码',courseLevel:'课程年级',dayWithClass:'上课星期',
   fullyInside:'课程时间完全位于',from:'从',to:'到',
   pinned:'已选',noCourses:'还没有选课',courses:'课程',
@@ -635,6 +642,14 @@ const EARLY_MIN = 9*60;
 function blockMeetings(){ return blocks.map(b=>({day:b.day,start:b.start,end:b.end,raw:`${DAY_LABEL[b.day]||b.day} ${b.start}–${b.end}`})); }
 function saveBlocks(){ localStorage.setItem(LS.blocks, JSON.stringify(blocks)); }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const normName = s => String(s||'').toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g,' ').trim();
+function nameMatches(name, query){
+  if(!query) return true;
+  const n=normName(name);
+  if(n.includes(query)) return true;
+  const toks=query.split(' ').filter(Boolean);
+  return toks.length>1 && toks.every(tok=>n.includes(tok));
+}
 
 function courseAssignments(c, avoidEarly){
   // one open section per type; closed sections are reference-only
@@ -725,6 +740,7 @@ function courseMatchesQuery(c,q){
   if(!q) return true;
   const ql=q.trim().toLowerCase();
   if(!ql) return true;
+  const qn=normName(q);
   const code=c.code.toLowerCase();
   const subj=code.split(' ')[0];
   const looksLikeSubject=/^[a-z]{2,3}$/.test(ql) && subjects().some(s=>s.toLowerCase().startsWith(ql));
@@ -732,7 +748,11 @@ function courseMatchesQuery(c,q){
   const words=s=>s.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
   if(code.includes(ql)) return true;
   if(words(c.title).some(w=>w.startsWith(ql))) return true;
-  return c.sections.some(x=>words(x.instructor||'').some(w=>w.startsWith(ql)));
+  if(c.title.toLowerCase().includes(ql)) return true;
+  return c.sections.some(x=>{
+    const instr=x.instructor||'';
+    return (qn && nameMatches(instr, qn)) || words(instr).some(w=>w.startsWith(ql));
+  });
 }
 
 function buildFilters(){
@@ -757,9 +777,30 @@ function buildFilters(){
       <select id="tmEnd"><option value="" data-i18n="to">to</option>${grid.map(t=>`<option value="${t}">${t}</option>`).join('')}</select>
     </div>`;
 
-  const instr=[...new Set(DATA.courses.flatMap(c=>c.sections.map(s=>s.instructor||'Staff')))].sort();
-  $('#panel-instructor').innerHTML='<div class="hint">Instructor</div>'+instr.map(i=>
-    `<label><input type="checkbox" data-f="instructor" value="${i}"> ${i}</label>`).join('');
+  const instrCount={};
+  for(const c of DATA.courses){
+    for(const i of new Set(c.sections.map(s=>s.instructor||'Staff'))){
+      instrCount[i]=(instrCount[i]||0)+1;
+    }
+  }
+  const instr=Object.keys(instrCount).sort((a,b)=>
+    instrCount[b]-instrCount[a]||a.localeCompare(b));
+  $('#panel-instructor').innerHTML=`<div class="hint" data-i18n="instructor">${esc(t('instructor'))}</div>
+    <input class="ifilter" id="instrSearch" type="search" autocomplete="off" placeholder="${esc(t('instructorSearch'))}" data-i18n-ph="instructorSearch">
+    <div id="instrList">`+instr.map(i=>
+      `<label data-instr="${esc(normName(i))}" title="${instrCount[i]} ${esc(t('unitCourse'))}"><input type="checkbox" data-f="instructor" value="${esc(i)}"> ${esc(i)} <span class="icount">(${instrCount[i]})</span></label>`).join('')+`</div>
+    <div class="hint" id="instrEmpty" data-i18n="noInstructor" style="display:none">${esc(t('noInstructor'))}</div>`;
+  const instrSearch=$('#instrSearch');
+  if(instrSearch) instrSearch.addEventListener('input',()=>{
+    const q=normName(instrSearch.value);
+    let shown=0;
+    $('#instrList').querySelectorAll('label').forEach(l=>{
+      const hit=nameMatches(l.dataset.instr, q);
+      l.style.display=hit?'':'none';
+      if(hit) shown++;
+    });
+    $('#instrEmpty').style.display=shown?'none':'';
+  });
 
   for(const p of ['subject','level','day','instructor']){
     $(`#panel-${p}`).addEventListener('change',e=>{
@@ -787,6 +828,9 @@ document.querySelectorAll('.fchip').forEach(b=>b.onclick=()=>{
   openPanel=(openPanel===p)?null:p;
   for(const q of ['subject','level','day','time','instructor'])
     $(`#panel-${q}`).classList.toggle('show',q===openPanel);
+  if(p==='instructor' && openPanel==='instructor'){
+    const inp=$('#instrSearch'); if(inp) inp.focus();
+  }
 });
 $('#resetBtn').onclick=()=>{
   filters={subject:new Set(),level:new Set(),day:new Set(),time:new Set(),instructor:new Set()};
@@ -796,6 +840,11 @@ $('#resetBtn').onclick=()=>{
   if($('#tmEnd')) $('#tmEnd').value='';
   $('#q').value=''; openPanel=null;
   for(const q of ['subject','level','day','time','instructor']) $(`#panel-${q}`).classList.remove('show');
+  if($('#instrSearch')){
+    $('#instrSearch').value='';
+    $('#instrList').querySelectorAll('label').forEach(l=>l.style.display='');
+    $('#instrEmpty').style.display='none';
+  }
   syncChips(); renderList();
 };
 
@@ -1240,7 +1289,7 @@ syncLangBtns();
     document.body.classList.add('guide-open');
     document.querySelector('a[href="tutorial.html"]').classList.add('ring');
   }
-  applyI18n(); buildFilters(); renderAll();
+  buildFilters(); applyI18n(); renderAll();
   $('#q').addEventListener('input',renderList);
   $('#guideOk').onclick=()=>{
     localStorage.setItem('bss.seenGuide','1');
