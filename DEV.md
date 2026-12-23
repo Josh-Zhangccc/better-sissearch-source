@@ -7,8 +7,9 @@ and the SIS Class Detail overlay. The published site is deployed from
 
 ## Current state (2026-12-23 pre-refresh)
 
-- `data/courses.json`: 903 courses / 2042 sections / 75 subjects, 903 / 903
-  courses with a `detail` object. **This is a pre-refresh for the final
+- `data/courses.json`: 903 courses / 2045 sections / 75 subjects (2042 open +
+  3 closed AIE190x sections), 903 / 903 courses with a `detail` object.
+  **This is a pre-refresh for the final
   2026-12-25 re-scrape, not the final snapshot; it is the current live version.**
 - `snapshot_date`: 2026-12-23; `detail_meta.fetched_at`: 2026-12-23.
 - The About dialog in `index.html` is synced to 2026-12-23. Update it with the
@@ -21,12 +22,13 @@ and the SIS Class Detail overlay. The published site is deployed from
 |---|---|
 | `index.html`, `tutorial.html` | the static site (vanilla JS, no build step) |
 | `assets/`, `assets/en/`, `assets/zh/` | screenshots used by the README and tutorial (en + zh, light + dark) |
-| `data/courses.json` | the term snapshot the site loads (903 courses / 2042 sections) |
+| `data/courses.json` | the term snapshot the site loads (903 courses / 2045 sections) |
 | `data/parts/<SUBJECT>.json` | parsed per-subject Class Search cache (resumable) |
 | `data/detail_parts/<SUBJECT>_<CATALOG>.json` | parsed SIS Class Detail cache, public fields only |
 | `data/sai_aie*_spring2027.json` | SAI official course pages for the college-run AIE exploration courses |
 | `data/SCRAPE_REPORT.md` | scrape statistics, integrity checks, the AIE supplement and §10 (12-23) |
 | `scrape_full.py`, `sissearch.py`, `scrape.py` | SIS Class Search scraper and bucket logic |
+| `scrape_aie_closed.py` | adds the closed AIE1902 / AIE1904 sections from all-seats Class Search (`status: Closed`); read-only |
 | `scrape_details.py` | read-only SIS Class Detail fetch, parse, cache and merge into `data/courses.json` |
 | `apply_sai.py` | overlays the SAI time/lecturer data onto `data/courses.json` |
 | `verify.py`, `verify2.py` | live independent completeness checks (read-only SIS) |
@@ -57,7 +59,9 @@ $PY scrape_full.py
 $PY scrape_full.py --only MAT CSC        # a few subjects only
 $PY scrape_full.py --out data/next.json  # alternate output
 
-# 2) SAI supplements for AIE1902 / AIE1904 (idempotent; --dry-run to preview)
+# 2) AIE1902 / AIE1904: add sections that SIS currently marks closed, then
+#    apply the SAI supplements (both idempotent; --dry-run to preview SAI)
+$PY scrape_aie_closed.py
 python3 apply_sai.py --dry-run
 python3 apply_sai.py
 
@@ -76,10 +80,11 @@ $PY verify.py                            # live read-only component checks
 $PY verify2.py                           # live read-only per-course checks
 ```
 
-`scrape_full.py` resets the SAI supplement's teacher/time data, so always run
-`apply_sai.py` after it. `apply_sai.py` still fails if a whole overlaid course
-is missing, but a single overlay section that SIS no longer lists is skipped
-with a WARN and the rest of the overlay still applies. `scrape_details.py`
+`scrape_full.py` resets the SAI supplement's teacher/time data and drops closed
+AIE190x sections, so always run `scrape_aie_closed.py` and then `apply_sai.py`
+after it. `apply_sai.py` still fails if a whole overlaid course is missing, but
+a single overlay section that SIS no longer lists is skipped with a WARN and the
+rest of the overlay still applies. `scrape_details.py`
 writes `snapshot_date` untouched and refreshes `detail_meta`; its cache loader
 only reuses a detail file when `fetched_at >= snapshot_date`. On 2026-12-25,
 moving to a newer snapshot date
@@ -133,8 +138,8 @@ fallbacks, DDA 6110 required TUT not open, MSE 4020 class-number drift).
 ## 2026-12-25 final re-scrape checklist
 
 1. Move/delete `data/parts` and the old `data/detail_parts`; run `scrape_full.py`.
-2. Run `apply_sai.py`; confirm the SAI overlay only fills sections present in the
-   new open snapshot.
+2. Run `scrape_aie_closed.py`; then run `apply_sai.py`; confirm all 19
+   AIE1902 / AIE1904 sections (16 open + 3 closed) have SAI data.
 3. Run `scrape_details.py` (cache is invalidated by the new `snapshot_date`);
    confirm `detail_meta.courses_with_detail == count`.
 4. Run the unit tests, `verify_details.py`, `verify.py`, `verify2.py`.

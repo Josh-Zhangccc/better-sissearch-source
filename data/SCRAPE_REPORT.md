@@ -5,7 +5,7 @@
 - **生成时间**：2026-11-23
 - **输出**：`data/courses.json`（`term` / `count` / `courses` / `subjects`）
 
-> **当前快照（2026-12-23 预刷新）**：903 门课 / 2042 个 section / 75 个 subject，903 / 903 门课带有 Class Detail。它不是 25 日的最终快照；§1–§9 保留 2026-11-23 首次抓取的历史记录，当前数据与 Class Detail 详见 §10。
+> **当前快照（2026-12-23 预刷新）**：903 门课 / 2045 个 section（2042 open + 3 个 AIE190x closed）/ 75 个 subject，903 / 903 门课带有 Class Detail。它不是 25 日的最终快照；§1–§9 保留 2026-11-23 首次抓取的历史记录，当前数据与 Class Detail 详见 §10。
 
 ## 1. 总量
 
@@ -218,13 +218,15 @@ SIS 快照里 AIE 1902（AI Exploration II）与 AIE 1904（AI Exploration IV）
 | 指标 | 数值 |
 |---|---:|
 | 课程数（`count`） | **903** |
-| section 数（class 行） | **2042** |
+| section 数（class 行） | **2045（2042 open + 3 AIE190x closed）** |
 | 覆盖 subject 数 | **75** |
 | 有 Class Detail 的课程 | **903 / 903（100.0%）** |
 
-section 类型分布：LEC 1216 · TUT 668 · THE 36 · LAB 28 · PRA 27 · SEM 26 · SUP 23 · RSC 14 · IND 3 · EXM 1。
+section 类型分布：LEC 1216 · TUT 668 · THE 36 · LAB 28 · PRA 27 · SEM 26 · SUP 26 · RSC 14 · IND 3 · EXM 1。
 
-与 2026-11-23 的上一版（498 门课 / 1574 个 section / 53 个 subject）相比，口径相同，均为抓取时 open 的班级；本轮快照在 2026-12-23 重新全量抓取。
+AIE1902 / AIE1904 特殊：SIS 当前 open 16 个、closed 3 个（AIE1902 S02、AIE1904 S04、S07）；`scrape_aie_closed.py` 用 all-seats 查询补入 closed 班并写 `"status": "Closed"`，这些班只展示、不可选择、不参与自动组合。
+
+与 2026-11-23 的上一版（498 门课 / 1574 个 section / 53 个 subject）相比，除 AIE190x 的 3 个 closed 参考班外，本轮口径仍为抓取时 open 的班级；本轮快照在 2026-12-23 重新全量抓取。
 
 ### 10.2 Class Detail 覆盖与字段
 
@@ -282,12 +284,12 @@ section 类型分布：LEC 1216 · TUT 668 · THE 36 · LAB 28 · PRA 27 · SEM 
 - `python3 verify_details.py`：通过（0 error）；覆盖、schema、requirements 原文保留、组件类型、缓存与原始 HTML 检查均通过；仅保留上述 2 条 warning（DDA 6110 与 MSE 4020，另 26 条组件备注已在 `detail_meta.notes` 中）。
 - `verify.py`（live 只读，10 个曾需分桶的 subject）：所有 subject `missing = 0`；ENG / MAT / MED / MUS / PED 有一个或多个 component 仍超 50 班，无法得到完整真值，因此该脚本打印的 `MISMATCH`（`extra`）来自不可验证 component，不是漏课。
 - `verify2.py`（live 只读，逐课程补验上述不可验证 component）：ENG-LEC 7 门、MAT-TUT 24 门、MED-TUT 8 门、MUS-LEC 63 门、PED-LEC 20 门、PHY-LEC 24 门，`missing = 0`、`extra = 0`、`mismatched courses = 0`；ENG 1002 单课仍超过 50 班，无法单独验证。
-- `apply_sai.py --dry-run`：0 个 section 需要更新；SAI 中未在 SIS open 的 section 被跳过（AIE 1902 跳过 S02，AIE 1904 跳过 S04、S07）。
+- `apply_sai.py --dry-run`：0 个 section 需要更新；AIE1902 / AIE1904 的 19 个 section（16 open + 3 closed）均已叠加 SAI 时间与教师。
 
 ### 10.6 25 日最终重抓要做什么
 
 1. 将 2026-12-23 快照 / 缓存移出工作副本（或删除），用 `scrape_full.py` 全量重抓 Class Search；不要复用 `data/parts` 旧缓存。
-2. 重跑 `apply_sai.py`。
+2. 运行 `scrape_aie_closed.py`，再重跑 `apply_sai.py`。
 3. 重新抓取 Class Detail（`scrape_details.py` 会在 `snapshot_date` 变新后自动拒绝旧日期缓存；可用 `--refresh` 强制重抓），再合并。
 4. 运行 `verify.py`、`verify2.py`、`verify_details.py` 与全部单元测试；重新检查 MSE 4020 的 class number 不一致。
 5. 更新 README / About 弹窗中的快照日期与数字，确认无误后更新线上数据。

@@ -247,3 +247,12 @@
 2. **GitHub 入口**：首次访问弹窗新增可选的 `Star on GitHub` 次级按钮（源码仓库），主按钮仍是 `Got it`；页头新增 GitHub 头像与源码链接；中英双语文案。
 3. **上线**：将 2026-12-23 预刷新快照（903 门课 / 2042 个 section / 75 个 subject，含 Class Detail）发布到 GitHub Pages；同步源码仓库；About 弹窗日期同步到 2026-12-23；教程 Q&A 的课程 / 学科数字与 Class Detail、配对说明同步更新。
 4. **25 日仍待**：按 §10 清缓存重抓 Class Search、重跑 SAI、重抓并合并 Class Detail、复验 MSE 4020 等，再更新线上数据。
+
+---
+
+## 十二、2026-12-23 晚：AIE190x closed 班与页面入口调整
+
+1. **AIE190x closed 班**：AIE1902 / AIE1904 是学院探索课，SIS 当前 open 16 个、closed 3 个（AIE1902 S02、AIE1904 S04/S07）。新增 `scrape_aie_closed.py`：只对这两门课查询 all-seats，把缺的 section 补进快照并标 `status: "Closed"`；`apply_sai.py` 随后叠加 SAI 时间/教师。快照变为 903 门 / 2045 section（2042 open + 3 closed）。页面把这些班灰显并标 Closed，不可选择、不参与自动组合；其余课程仍只含 open 班。
+2. **页头 Source / About**：页头原来的 About 按钮换成 GitHub 头像 + `源码 / Source` 链接（指向源码仓库）；About 移到页脚保留（数据日期、源码与联系方式仍可查看）。头像从 GitHub 头像地址读取，加载失败回退到本地副本。
+3. **确认弹窗快捷跳转**：确认选课后，弹窗底部新增 `打开 SIS` 与 `VPN（校外）` 链接（`sis.cuhk.edu.cn` / `vpn.cuhk.edu.cn`）。
+4. **文档**：README、教程、DEV、SCRAPE_REPORT 同步 closed 例外与新流程；25 日最终重抓需先跑 `scrape_aie_closed.py` 再 `apply_sai.py`。

@@ -53,11 +53,11 @@ BetterSISSearch 是一个面向 CUHK-SZ 学生的选课排表器。查课、排�
 
 1. 打开页面。首次进入按提示选择年级。可以切换中英文和明暗主题。
 2. 左侧搜索：课程编码、课名、教师。筛选：学科、层级、星期、时段、教师。
-3. 点击课程，查看它的 section。有 SIS Class Detail 的课程还会显示学分、必选组件、选课要求与课程简介；这些是课程级信息，section 级配对以 SIS 校验为准。实线是已排入课表的 section，虚线是其他可选 section。时间重叠会标红。
+3. 点击课程，查看它的 section。有 SIS Class Detail 的课程还会显示学分、必选组件、选课要求与课程简介；这些是课程级信息，section 级配对以 SIS 校验为准。实线是已排入课表的 section，虚线是其他可选 section。时间重叠会标红。AIE1902 / AIE1904 额外列出 SIS 当前 closed 的 section（标为 Closed，仅供查看，不能选择，也不参与自动组合）。
 4. 在重叠区域重复点击，可以在几个冲突 section 之间循环切换。点击空白处取消选中。
 5. 点「自动组合」：工具遍历已选课程的 section，给出一组互不冲突的安排；勾选「不要早八」会排除 09:00 前开始的时间。结果直接落到课表，旁边有「撤销」。
 6. 有固定安排（如周二晚足球训练）时，点「我的固定安排 → + 添加」占用一段时间；它会显示在课表里，并参与冲突判断和自动组合。
-7. 确认选择。每个 class number 都能单独复制，按 SIS 的顺序逐个粘贴到 Enrollment Shopping Cart 的 Enter Class Nbr。
+7. 确认选择。每个 class number 都能单独复制，按 SIS 的顺序逐个粘贴到 Enrollment Shopping Cart 的 Enter Class Nbr；确认弹窗底部可直接跳转到 SIS 或校外 VPN。
 8. 教程（含截图）：`tutorial.html`
 
 无需登录。不写 SIS。不修改任何课程数据。
@@ -65,10 +65,10 @@ BetterSISSearch 是一个面向 CUHK-SZ 学生的选课排表器。查课、排�
 ### 数据与边界
 
 - 数据源：SIS Class Search，2026-27 Term 2（strm 2620）公开课表快照。
-- 线上数据：**2026-12-23 预刷新快照，不是 25 日的最终快照**。903 门课，2042 个 section，覆盖 75 个 subject；页面「关于」弹窗已同步到 2026-12-23。25 日最终重抓后再更新线上数据。上一版（2026-11-23）为 498 门课 / 1574 个 section / 53 个 subject。
+- 线上数据：**2026-12-23 预刷新快照，不是 25 日的最终快照**。903 门课，2045 个 section（含 3 个 AIE190x closed），覆盖 75 个 subject；页面「关于」弹窗已同步到 2026-12-23。25 日最终重抓后再更新线上数据。上一版（2026-11-23）为 498 门课 / 1574 个 section / 53 个 subject。
 - Class 详情：2026-12-23 以只读方式读取 SIS Class Detail，903 / 903 门课已合并 `detail` 字段（课程级）：`units`、`components`、`required_components`、`requirements`、`requirements_text`、`grading`、`instruction_mode`、`medium_of_instruction`、`class_dates`、`description`、`sample_section`。详情抓取自该课程的一个代表 section，页面字段按课程级理解。
-- 补充：AIE1902 / AIE1904 是学院专属探索课，SIS 中教师显示为 `Staff`；SAI 人工智能学院官方课程页公布的 section 授课时间与教师于 2026-11-27/28 起叠加（`apply_sai.py` + `data/sai_aie*_spring2027.json`，含每个 section 的主题）。SAI 页面共 19 个 section；当前 2026-12-23 快照中对应课程 open 的是 16 个（AIE1902 10 个、AIE1904 6 个），未开出的 section 不写入。
-- 快照只包含抓取时 open 的班级。容量、名额、课程变动以 SIS 为准。
+- 补充：AIE1902 / AIE1904 是学院专属探索课，SIS 中教师显示为 `Staff`；SAI 人工智能学院官方课程页公布的 section 授课时间与教师于 2026-11-27/28 起叠加（`apply_sai.py` + `data/sai_aie*_spring2027.json`，含每个 section 的主题）。SAI 页面共 19 个 section；当前快照包含全部 19 个：16 个 open + 3 个 closed（AIE1902 S02、AIE1904 S04/S07）。closed 班由 `scrape_aie_closed.py` 从 Class Search 的全量结果补入，并标记为 Closed。
+- 除 AIE1902 / AIE1904 的 closed 班外，快照只包含抓取时 open 的班级；closed 班仅作参考，不参与选择和自动组合。容量、名额、课程变动以 SIS 为准。
 - 运行时不需要 SIS，也不需要登录。全部数据随站点静态分发。
 - 已知局限：不提供容量信息；`components` / `required_components` 与 Enrollment Requirements 都是**课程级**，不表示哪个 LEC 与哪个 TUT 绑定。SIS 可读页面不提供 section 级 LEC↔TUT 配对；站点不编造配对，先按类型选 section，组合是否有效以 SIS 校验为准。部分课程有学院/年级限制（如 AIE 探索课），站点不校验选课资格，以 SIS 为准。
 - 课程详情字段来自 SIS 页面原文：需求文本按原文保留，分类（目标学生 / 先修 / 共修 / 互斥 / 其它）只是展示辅助。`Seminar` 等无法映射到 section 类型码的组件保留 label 并记录在 `detail_meta.notes`；`DDA 6110` 的必选 TUT 在当前 Class Search 中没有 open section，也如实注明。
@@ -160,11 +160,11 @@ A senior classmate's test: with the courses already known, **10 minutes** to bui
 
 1. Open the page. Pick your year on the first visit. Switch language and theme if needed.
 2. Search on the left: course code, title, instructor. Filter by subject, level, weekday, time and instructor.
-3. Click a course to see its sections. When SIS Class Detail is available, the panel also shows units, required components, enrollment requirements and the description; all of these are course-level, and section pairing is still verified by SIS. Solid blocks are scheduled sections. Dashed blocks are alternatives. Overlaps turn red.
+3. Click a course to see its sections. When SIS Class Detail is available, the panel also shows units, required components, enrollment requirements and the description; all of these are course-level, and section pairing is still verified by SIS. Solid blocks are scheduled sections. Dashed blocks are alternatives. Overlaps turn red. AIE1902 / AIE1904 also list sections SIS currently marks closed (shown as Closed, reference only — they cannot be selected or used by Auto-combine).
 4. Click an overlapping area again to cycle through conflicting sections. Click empty space to clear the selection.
 5. Click **Auto-combine**: it walks the sections of the selected courses and returns a clash-free set; the no-morning option drops anything starting before 09:00. The result lands on the timetable, with an Undo next to it.
 6. For a standing commitment (Tuesday football, a part-time job), use **My fixed blocks → + Add**; the block shows on the timetable and takes part in conflict checks and Auto-combine.
-7. Confirm. Copy each class number separately, then enter them one by one in the SIS Enrollment Shopping Cart (Enter Class Nbr).
+7. Confirm. Copy each class number separately, then enter them one by one in the SIS Enrollment Shopping Cart (Enter Class Nbr). The bottom of the confirm dialog has quick links to SIS and the off-campus VPN.
 8. Tutorial with screenshots: `tutorial.html`
 
 No login. Nothing is written to SIS. No course data is modified.
@@ -172,10 +172,10 @@ No login. Nothing is written to SIS. No course data is modified.
 ### Data and boundaries
 
 - Source: SIS Class Search, 2026-27 Term 2 (strm 2620), a public schedule snapshot.
-- Live data: a **2026-12-23 pre-refresh snapshot, not the final 25 Dec snapshot**. 903 courses, 2042 sections, 75 subjects; the About dialog is in sync with 2026-12-23. The final 25 Dec re-scrape will update the live data. The previous 2026-11-23 snapshot had 498 courses / 1574 sections / 53 subjects.
+- Live data: a **2026-12-23 pre-refresh snapshot, not the final 25 Dec snapshot**. 903 courses, 2045 sections (including 3 closed AIE190x sections), 75 subjects; the About dialog is in sync with 2026-12-23. The final 25 Dec re-scrape will update the live data. The previous 2026-11-23 snapshot had 498 courses / 1574 sections / 53 subjects.
 - Class details: on 2026-12-23, SIS Class Detail was read in a read-only way; 903 / 903 courses now carry a course-level `detail` object (`units`, `components`, `required_components`, `requirements`, `requirements_text`, `grading`, `instruction_mode`, `medium_of_instruction`, `class_dates`, `description`, `sample_section`). The detail page was opened for one representative section of the course; its fields are course-level.
-- Supplement: AIE1902 / AIE1904 are college-run exploration courses that SIS lists with instructor `Staff`; section times and lecturers published on the SAI official course pages have been overlaid since 2026-11-27/28 (`apply_sai.py` + `data/sai_aie*_spring2027.json`, including each section's topic). The SAI pages list 19 sections in total; the 2026-12-23 snapshot contains the 16 that are open (10 for AIE1902, 6 for AIE1904). Sections that are not open are not written.
-- The snapshot includes open classes only. Seats and live changes remain authoritative in SIS.
+- Supplement: AIE1902 / AIE1904 are college-run exploration courses that SIS lists with instructor `Staff`; section times and lecturers published on the SAI official course pages have been overlaid since 2026-11-27/28 (`apply_sai.py` + `data/sai_aie*_spring2027.json`, including each section's topic). The SAI pages list 19 sections in total; the current snapshot contains all 19: 16 open + 3 closed (AIE1902 S02, AIE1904 S04/S07). The closed sections are added by `scrape_aie_closed.py` from the all-seats Class Search query and marked Closed.
+- Apart from the closed AIE1902 / AIE1904 sections, the snapshot includes open classes only; closed sections are reference-only and are excluded from selection and Auto-combine. Seats and live changes remain authoritative in SIS.
 - Static data. No SIS access at runtime, no login.
 - Known limits: no seat capacity; `components` / `required_components` and Enrollment Requirements are **course-level** and do not say which LEC is bound to which TUT. Readable SIS pages expose no section-level LEC↔TUT pairing; this site does not invent one — pick sections by type and let SIS validate the combination. Some courses are restricted to a college or year (e.g. the AIE exploration courses); eligibility is not checked here, SIS decides.
 - Detail text is kept as written on SIS: requirement lines are preserved verbatim; the five display groups (target students / prerequisite / corequisite / exclusion / other) are only a reading aid. Components whose labels cannot be mapped to a section type code (e.g. `Seminar`) keep their label and are recorded in `detail_meta.notes`; `DDA 6110` requires a TUT with no open section in the current Class Search snapshot, which is also recorded.

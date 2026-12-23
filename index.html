@@ -99,6 +99,9 @@ button{font-family:inherit}
   white-space:nowrap;overflow:hidden}
 .attrib span{overflow:hidden;text-overflow:ellipsis}
 .attrib .sep{opacity:.55}
+.attrib .aboutlink{border:none;background:none;color:var(--muted);font:inherit;font-size:10.5px;
+  padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.attrib .aboutlink:hover{color:var(--ink)}
 aside.left{border-right:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;min-height:0}
 aside.mid{border-right:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;min-height:0}
 main{padding:14px;overflow:auto;background:var(--bg)}
@@ -197,6 +200,10 @@ main{padding:14px;overflow:auto;background:var(--bg)}
 .secrow .l3{font-size:10.5px;color:var(--muted);margin-top:2px}
 .secrow .badge{font-size:9px;font-weight:800;letter-spacing:.05em;color:var(--danger)}
 .secrow .pick{font-size:9.5px;font-weight:800;letter-spacing:.05em;color:var(--accent-2)}
+.secrow.closed{opacity:.55;cursor:default}
+.secrow.closed:hover{border-color:var(--line-2);background:var(--surface-2)}
+.secrow .closedbadge{font-size:9px;font-weight:700;letter-spacing:.02em;color:var(--muted);
+  border:1px solid var(--line-2);border-radius:5px;padding:1px 5px}
 .dfoot{border-top:1px solid var(--line);padding:10px 14px;font-size:10.5px;color:var(--muted)}
 .hintline{font-size:11px;color:var(--muted);margin:0 0 9px}
 .typehead{font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin:10px 0 5px}
@@ -300,6 +307,11 @@ main{padding:14px;overflow:auto;background:var(--bg)}
 .sheet .fine{font-size:11px;line-height:1.6;color:var(--muted);margin:0 0 9px}
 .sheet a{color:var(--accent-2);text-decoration:none;border-bottom:1px solid var(--accent-line)}
 .sheet a:hover{border-bottom-color:var(--accent-2)}
+.sheet .quicklinks{display:flex;gap:8px;margin-top:14px}
+.sheet .quicklinks a{flex:1;display:block;text-align:center;text-decoration:none;
+  border:1px solid var(--line-2);border-radius:9px;padding:8px 10px;background:var(--surface-2);
+  color:var(--accent-2);font-size:12px;font-weight:650;transition:.15s}
+.sheet .quicklinks a:hover{border-color:var(--accent-line);color:var(--ink)}
 .copyNote{font-size:11px;color:var(--muted);margin-top:12px}
 .ring{border-color:var(--accent)!important;animation:ringpulse 1.6s infinite}
 @keyframes ringpulse{0%,100%{box-shadow:0 0 0 0 rgba(109,92,231,.5)}50%{box-shadow:0 0 0 6px rgba(109,92,231,.12)}}
@@ -354,15 +366,14 @@ body.guide-open header a.ghost{opacity:1;pointer-events:auto}
   <div class="logo">B</div>
   <div class="brand">Better<span class="thin">SIS</span>Search</div>
   <div class="term" id="term"></div>
-  <a class="gh" href="https://github.com/Josh-Zhangccc/better-sissearch-source" target="_blank" rel="noopener" title="查看源码 / View source on GitHub" aria-label="查看源码 / View source on GitHub">
-    <img src="assets/github-avatar.png" alt="" width="24" height="24">
-    <span class="gh-label" data-i18n="source">Source</span>
-  </a>
   <div class="spacer"></div>
   <button class="ghost" id="langBtn" title="Language">EN</button>
   <button class="ghost" id="themeBtn" title="Toggle light / dark">🌙</button>
   <a class="ghost" href="tutorial.html" style="text-decoration:none" data-i18n="guide">Guide</a>
-  <button class="ghost" id="aboutBtn" data-i18n="about">About</button>
+  <a class="gh" href="https://github.com/Josh-Zhangccc/better-sissearch-source" target="_blank" rel="noopener" title="查看源码 / View source on GitHub" aria-label="查看源码 / View source on GitHub">
+    <img src="https://github.com/Josh-Zhangccc.png?size=128" alt="" width="24" height="24" onerror="this.onerror=null;this.src='assets/github-avatar.png'">
+    <span class="gh-label" data-i18n="source">Source</span>
+  </a>
   <button class="ghost" id="yearBtn"><span data-i18n="year">Year</span>: <b id="yearVal">—</b></button>
   <button class="primary" id="confirmBtn" disabled data-i18n="confirm">Confirm selection</button>
 </header>
@@ -410,6 +421,8 @@ body.guide-open header a.ghost{opacity:1;pointer-events:auto}
 
 <footer class="attrib" aria-label="Project footer">
   <span>BetterSISSearch · 个人项目 / Personal project</span>
+  <span class="sep">·</span>
+  <button class="aboutlink" id="aboutBtn" type="button" data-i18n="about">About</button>
 </footer>
 
 <!-- guide hint modal (first visit) -->
@@ -457,6 +470,10 @@ body.guide-open header a.ghost{opacity:1;pointer-events:auto}
     <a class="copyAll" id="copyCodes" data-i18n="copyAllNote">Copy all (optional)</a>
     <div class="copyNote" data-i18n="assocNote">For courses with LEC and TUT, SIS checks whether the combination is valid.</div>
     <div class="copyNote" data-i18n="snapshot">Course data is a static snapshot. Final availability is decided by SIS.</div>
+    <div class="quicklinks">
+      <a href="https://sis.cuhk.edu.cn" target="_blank" rel="noopener" data-i18n="openSis">Open SIS</a>
+      <a href="https://vpn.cuhk.edu.cn" target="_blank" rel="noopener" data-i18n="openVpn">VPN (off-campus)</a>
+    </div>
   </div>
 </div>
 
@@ -465,7 +482,7 @@ body.guide-open header a.ghost{opacity:1;pointer-events:auto}
   <div class="sheet">
     <h2 data-i18n="aboutT">About BetterSISSearch</h2>
     <p data-i18n="aboutP">A read-only course planner for CUHK-SZ students. Search courses, build a timetable, check conflicts, and copy the 4-digit class numbers.</p>
-    <p class="fine">课程数据 = 2026-27 Term 2 静态快照（2026-12-23 抓取），仅含 open 班级；课程详情（课程级学分、必选组件、选课要求）取自 SIS Class Detail（2026-12-23 只读抓取）。AIE1902 / AIE1904 的时间与教师补自 SAI 官方课程页（2026-11-27/28）。最终以 SIS 为准。<br>Course data: 2026-27 Term 2 snapshot scraped 2026-12-23, open classes only; class details (course-level units, required components, enrollment requirements) come from SIS Class Detail (read 2026-12-23). AIE1902 / AIE1904 times and instructors come from the SAI official course pages (2026-11-27/28). SIS is authoritative.</p>
+    <p class="fine">课程数据 = 2026-27 Term 2 静态快照（2026-12-23 抓取）：普通课程仅含 open 班；AIE1902 / AIE1904 额外列出 SIS 当前 closed 的 section（标记 Closed，仅供查看）。课程详情（课程级学分、必选组件、选课要求）取自 SIS Class Detail（2026-12-23 只读抓取）。AIE1902 / AIE1904 的时间与教师补自 SAI 官方课程页（2026-11-27/28）。最终以 SIS 为准。<br>Course data: 2026-27 Term 2 snapshot scraped 2026-12-23: regular courses list open classes only; AIE1902 / AIE1904 also list sections SIS currently marks closed (marked Closed, shown for reference). Class details (course-level units, required components, enrollment requirements) come from SIS Class Detail (read 2026-12-23). AIE1902 / AIE1904 times and instructors come from the SAI official course pages (2026-11-27/28). SIS is authoritative.</p>
     <p class="fine">源码 / Source: <a href="https://github.com/Josh-Zhangccc/better-sissearch-source" target="_blank" rel="noopener">better-sissearch-source</a><br>部署 / Deployment: <a href="https://github.com/Josh-Zhangccc/better-sissearch" target="_blank" rel="noopener">better-sissearch</a></p>
     <p class="fine">反馈 / Feedback: 125090969@link.cuhk.edu.cn</p>
     <div class="actions"><button class="primary" id="aboutOk" data-i18n="gotIt">Got it</button></div>
@@ -516,6 +533,7 @@ const I18N={
   notSelected:'not selected',picked:'picked',noMatch:'No matching courses',
   classNumbers:'Your class numbers',pasteHint:'Paste each number into the SIS enrollment cart, one at a time. Confirmed for',
   back:'Back',copyAll:'Copy all',copyNext:'Copy next',copy:'Copy',done:'Done',copyAllNote:'Copy all (optional)',copied:'Copied ✓',
+  openSis:'Open SIS',openVpn:'VPN (off-campus)',
   snapshot:'Course data is a static snapshot. Final availability is decided by SIS.',assocNote:'For courses with LEC and TUT, SIS checks whether the combination is valid.',
   yearQ:'What is your year of study?',yearHint:'Asked once, so you never have to pick it again in the SIS course search.',
   y1:'Year 1',y2:'Year 2',y3:'Year 3',y4:'Year 4',postgrad:'Postgraduate',
@@ -534,7 +552,8 @@ const I18N={
   detailMedium:'Medium of instruction',detailClassDates:'Class dates',detailSample:'Sample section',
   detailDescription:'Description',detailSource:'Source',detailSourceSis:'SIS class detail',
   detailFetched:'fetched {date}',
-  detailPairingNote:'Section-level pairing is not provided in this data; confirm the final section combination in SIS.'},
+  detailPairingNote:'Section-level pairing is not provided in this data; confirm the final section combination in SIS.',
+  closed:'Closed',closedHint:'Closed sections are for reference only: they cannot be selected or used by Auto-combine.'},
  zh:{remove:'取消选择',unitCourse:'门',pinnedTag:'已选',year:'年级',guide:'指南',about:'关于',source:'源码',confirm:'确认选课',theme:'切换明暗',lang:'EN',
   searchPh:'搜索课程代码、名称或教师…',
   subject:'学科',level:'年级',day:'星期',time:'时间',instructor:'教师',reset:'重置',
@@ -547,6 +566,7 @@ const I18N={
   notSelected:'未选',picked:'已选',noMatch:'没有匹配的课程',
   classNumbers:'你的 class number',pasteHint:'逐个粘贴到 SIS 选课购物车。年级：',
   back:'返回',copyAll:'全部复制',copyNext:'复制下一个',copy:'复制',done:'完成',copyAllNote:'全部复制（备用）',copied:'已复制 ✓',
+  openSis:'打开 SIS',openVpn:'VPN（校外）',
   snapshot:'课程数据为静态快照，最终以 SIS 为准。',assocNote:'含 LEC 和 TUT 的课程，组合是否有效以 SIS 校验为准。',
   yearQ:'你的年级？',yearHint:'只需选择一次，之后不用在 SIS 里重复选。',
   y1:'大一',y2:'大二',y3:'大三',y4:'大四',postgrad:'研究生',
@@ -565,7 +585,8 @@ const I18N={
   detailMedium:'授课语言',detailClassDates:'上课日期',detailSample:'示例 section',
   detailDescription:'课程简介',detailSource:'数据来源',detailSourceSis:'SIS 课程详情',
   detailFetched:'抓取于 {date}',
-  detailPairingNote:'具体 section 配对以 SIS 校验为准。'}
+  detailPairingNote:'具体 section 配对以 SIS 校验为准。',
+  closed:'已关闭',closedHint:'已关闭的 section 仅供查看，不能选择，也不参与自动组合。'}
 };
 let lang=localStorage.getItem('bss.lang')||'en';
 function t(k){ const d=I18N[lang]||I18N.en; return d[k]||I18N.en[k]||k; }
@@ -616,11 +637,12 @@ function saveBlocks(){ localStorage.setItem(LS.blocks, JSON.stringify(blocks)); 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function courseAssignments(c, avoidEarly){
-  // one section per type; sections with a meeting starting before 09:00 are dropped when asked
-  const types=[...new Set(c.sections.map(s=>s.type))];
+  // one open section per type; closed sections are reference-only
+  const openSecs=c.sections.filter(s=>s.status!=='Closed');
+  const types=[...new Set(openSecs.map(s=>s.type))];
   let combos=[{}];
   for(const ty of types){
-    let secs=c.sections.filter(s=>s.type===ty);
+    let secs=openSecs.filter(s=>s.type===ty);
     if(avoidEarly) secs=secs.filter(s=>s.meetings.every(m=>toMin(m.start)>=EARLY_MIN));
     if(!secs.length) return [];
     const next=[];
@@ -779,7 +801,7 @@ $('#resetBtn').onclick=()=>{
 
 /* ---------------- selection ---------------- */
 function pickSection(code, cn){
-  const c=course(code); const s=c&&section(c,cn); if(!s) return;
+  const c=course(code); const s=c&&section(c,cn); if(!s || s.status==='Closed') return;
   let p=selOf(code);
   if(!p){ p={code, byType:{}}; selected.push(p); }
   p.byType[s.type]=cn;
@@ -789,7 +811,7 @@ function pickedOf(code){ const p=selOf(code); return p && p.byType ? p.byType : 
 function pickedSections(code){
   const c=course(code); if(!c) return [];
   const byType=pickedOf(code);
-  return Object.keys(byType).map(t=>({type:t, classNumber:byType[t], section:section(c,byType[t])})).filter(x=>x.section);
+  return Object.keys(byType).map(t=>({type:t, classNumber:byType[t], section:section(c,byType[t])})).filter(x=>x.section && x.section.status!=='Closed');
 }
 function removeCourse(code){
   selected=selected.filter(p=>p.code!==code);
@@ -969,15 +991,18 @@ function renderDetail(){
   const byType=pickedOf(c.code);
   const otherM=selected.filter(p=>p.code!==c.code).flatMap(meetingsOf).concat(blockMeetings());
   const types=[...new Set(c.sections.map(s=>s.type))];
+  const hasClosed=c.sections.some(s=>s.status==='Closed');
   const groups=types.map(ty=>{
     const rows=c.sections.filter(s=>s.type===ty).map(s=>{
-      const pick=byType[ty]===s.class_number;
-      const conflict=s.meetings.some(m=>otherM.some(o=>overlap(m,o)));
+      const closed=s.status==='Closed';
+      const pick=!closed && byType[ty]===s.class_number;
+      const conflict=!closed && s.meetings.some(m=>otherM.some(o=>overlap(m,o)));
       const times=s.meetings.map(m=>`${DAY_LABEL[m.day]} ${m.start}–${m.end}`).join(' / ')||t('noFixed');
-      return `<div class="secrow${pick?' current':''}${conflict?' conflict':''}" data-cn="${s.class_number}">
+      return `<div class="secrow${pick?' current':''}${conflict?' conflict':''}${closed?' closed':''}" data-cn="${s.class_number}">
         <div class="l1"><span class="name">${s.section} ${s.type}</span>
+          ${closed?'<span class="closedbadge">'+t('closed')+'</span>':''}
           ${conflict?'<span class="badge">'+t('conflict')+'</span>':''}
-          ${pick?'<span class="pick">'+t('selected')+'</span>':'<span class="pick">'+t('select')+'</span>'}
+          ${closed?'':(pick?'<span class="pick">'+t('selected')+'</span>':'<span class="pick">'+t('select')+'</span>')}
           <span class="cn">${s.class_number}</span></div>
         <div class="l2">${times}</div>
         <div class="l3">${s.room||'—'} · ${s.instructor||'—'}</div>
@@ -993,9 +1018,13 @@ function renderDetail(){
       ${requiredComponentsHtml(c)}
     </div>
     <div id="detailBody"><div class="hintline">${t('pickOne')}</div>
+      ${hasClosed?`<div class="hintline">${esc(t('closedHint'))}</div>`:''}
       <div class="seclist">${groups}</div>${courseDetailHtml(c)}</div>
     <div class="dfoot">${t('conflictsAllowed')}</div>`;
-  box.querySelectorAll('.secrow').forEach(r=>r.onclick=()=>pickSection(c.code, r.dataset.cn));
+  box.querySelectorAll('.secrow').forEach(r=>{
+    const s=section(c, r.dataset.cn);
+    if(s && s.status!=='Closed') r.onclick=()=>pickSection(c.code, r.dataset.cn);
+  });
   const fold=box.querySelector('.ddetails');
   if(fold) fold.addEventListener('toggle',()=>{detailOpen=fold.open;});
 }
@@ -1062,6 +1091,7 @@ function renderGrid(){
     if(c){
       const byType=pickedOf(currentCode);
       for(const s of c.sections){
+        if(s.status==='Closed') continue;
         if(byType[s.type]===s.class_number) continue;
         for(const m of s.meetings) place({p:null,c,s,m},true);
       }
@@ -1192,6 +1222,14 @@ syncLangBtns();
     if(p.classNumber){ const c=course(p.code); const s=c&&section(c,p.classNumber); return {code:p.code, byType:{[s?s.type:'SUP']:p.classNumber}}; }
     return null;
   }).filter(Boolean).filter(p=>course(p.code));
+  selected.forEach(p=>{
+    const c=course(p.code);
+    for(const ty of Object.keys(p.byType||{})){
+      const s=c&&section(c,p.byType[ty]);
+      if(!s || s.status==='Closed') delete p.byType[ty];
+    }
+  });
+  selected=selected.filter(p=>p.byType && Object.keys(p.byType).length);
   $('#term').textContent=`${DATA.term} · ${DATA.count} courses`;
   const seenGuide=localStorage.getItem('bss.seenGuide');
   if(seenGuide){
