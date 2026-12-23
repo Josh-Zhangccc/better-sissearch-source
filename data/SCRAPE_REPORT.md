@@ -5,6 +5,8 @@
 - **生成时间**：2026-11-23
 - **输出**：`data/courses.json`（`term` / `count` / `courses` / `subjects`）
 
+> **当前快照（2026-12-23 预刷新）**：903 门课 / 2042 个 section / 75 个 subject，903 / 903 门课带有 Class Detail。它不是 25 日的最终快照；§1–§9 保留 2026-11-23 首次抓取的历史记录，当前数据与 Class Detail 详见 §10。
+
 ## 1. 总量
 
 | 指标 | 数值 |
@@ -197,3 +199,95 @@ SIS 快照里 AIE 1902（AI Exploration II）与 AIE 1904（AI Exploration IV）
 复现：`python apply_sai.py`（幂等；`--dry-run` 只看变更，自动遍历 `data/sai_aie*_spring2027.json`）。**重跑 `scrape_full.py` 后必须再跑一次**，否则这两门课的教师会回到 `Staff`。
 
 说明：其余 496 门课在 SIS 里本来就显示 `Staff`（教务尚未公布授课教师），站点如实保留，不做猜测；两门学院的探索课因为官网已公布，才做此补充。
+
+---
+
+## 10. 2026-12-23 预刷新与 SIS Class Detail
+
+本节是 25 日最终重抓前的预刷新。**这不是 25 日的最终快照；当前线上就是这份 2026-12-23 快照，25 日会再重抓更新。**
+
+### 10.1 当前 Class Search 快照
+
+- **生成时间 / `snapshot_date`**：2026-12-23
+- **学期**：2026-27 Term 2（strm `2620`）
+- **数据源**：sis.cuhk.edu.cn Class Search，只读
+- **查询 subject**：117 个（`data/subjects.json`）；其中 42 个返回 0 门 open 课，75 个有课
+- **失败 / unreachable**：0 / 0
+- **重复 class number**：0
+
+| 指标 | 数值 |
+|---|---:|
+| 课程数（`count`） | **903** |
+| section 数（class 行） | **2042** |
+| 覆盖 subject 数 | **75** |
+| 有 Class Detail 的课程 | **903 / 903（100.0%）** |
+
+section 类型分布：LEC 1216 · TUT 668 · THE 36 · LAB 28 · PRA 27 · SEM 26 · SUP 23 · RSC 14 · IND 3 · EXM 1。
+
+与 2026-11-23 的上一版（498 门课 / 1574 个 section / 53 个 subject）相比，口径相同，均为抓取时 open 的班级；本轮快照在 2026-12-23 重新全量抓取。
+
+### 10.2 Class Detail 覆盖与字段
+
+- **来源**：SIS Class Detail，只读；每门课打开一个代表 section 的详情页（优先 LEC，否则第一个 section）。
+- **覆盖**：903 / 903 门课（100.0%），失败 0。
+- **合并位置**：`data/courses.json` 的每门课新增可选 `detail` 对象；顶层新增 `detail_meta`。
+- **缓存**：`data/detail_parts/<SUBJECT>_<CATALOG>.json`，共 903 个解析后的公开字段缓存。**不保存原始 HTML，也不保存含学生姓名的页面。**
+- **需求行**：529 门课至少有一条 Enrollment Requirements，共 964 行；分类计数为目标学生 366、先修 258、其它 238、互斥 97、共修 5。分类只是展示辅助，全部原文行都保留。
+
+`detail` 字段：
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `units` | number \| null | Class Detail 显示的课程级学分数 |
+| `components` | `[{type,label,required}]` | 组件标签、类型码与是否 required；无法映射类型码时保留 label |
+| `required_components` | `[string]` | 必选组件的类型码（仅已映射的类型） |
+| `requirements` | `[{kind,text}]` | 逐行保留的选课要求；`kind` 为 `target_students` / `prerequisite` / `corequisite` / `exclusion` / `other` |
+| `requirements_text` | string | 原文行按 ` / ` 连接，便于校验没有丢行 |
+| `grading` | string \| null | 评分方式（如 Graded、Pass/Fail） |
+| `instruction_mode` | string \| null | 授课模式（如 In Person） |
+| `medium_of_instruction` | string \| null | 授课语言（Class Attributes） |
+| `class_dates` | string \| null | 课程日期，`MM/DD/YYYY - MM/DD/YYYY` |
+| `description` | string \| null | 课程简介 |
+| `sample_section` | string | 抓取所用的代表 section，如 `L01-LEC(2976)`，仅用于溯源 |
+| `source` | string | 固定为 `sis-class-detail` |
+| `fetched_at` | string | 详情抓取日期 |
+| `notes`（可选） | `[string]` | 该课程的解析备注（如无法映射的组件标签） |
+
+顶层 `detail_meta`：`source`、`fetched_at`、`courses_total`、`courses_with_detail`、`notes`（本轮 28 条）。
+
+**口径要点：** `components`、`required_components` 与 Enrollment Requirements 都是**课程级**信息。SIS 可读页面不提供 section 级 LEC↔TUT 配对，本站不推算、不编造；`sample_section` 也不代表配对关系。教师字段仍以 Class Search 快照为准，Class Detail 中的 Instructor 不用于覆盖它。
+
+### 10.3 抽样
+
+| 课程 | sections | detail 中的关键内容 | 覆盖情况 |
+|---|---:|---|---|
+| AIE 3007 | 4（LEC+TUT） | 3 units；Lecture + Tutorial 均为 Required；目标学生 `For Y2 SAI students.` + 先修要求 | L01-LEC(2976) |
+| MAT 1002 | 50（LEC+TUT） | 3 units；`Students must take MAT1001 or MAT1010 or MAT1011 first.`（prerequisite）；`Students who have taken MAT1012 cannot take this course.`（exclusion） | L01-LEC(1781) |
+| BIM 3001 | 3（LEC+TUT） | 目标学生 + P-req + `C-req: ...`（corequisite） | L01-LEC(1994) |
+| ACT 8004 | 1（SEM） | 0 units；组件 label 为 `Seminar`，无法映射到类型码，保留 label 并记录 note | S01-SEM(3121) |
+
+### 10.4 已知备注与不一致
+
+`detail_meta.notes` 共 28 条，均如实保留两侧数据、不做修补：
+
+1. **26 门课**的组件 label 是 `Seminar`，没有已知的类型码映射；保留 `Seminar` label（不猜成 `SEM`），因此这些课程的 `required_components` 只列出已映射类型，对应 note 已写入 `detail_meta.notes`。页面展示仍能显示 `Seminar` label。
+2. **DDA 6110**：详情要求 TUT，当前 Class Search 只有 LEC（open）。两侧不一致，已记录。
+3. **MSE 4020**：detail 抓取自 `L01-LEC(3172)`，快照中同一 section 是 `L01-LEC(2826)`；抓到的是同一课程的代表 section，但 class number 与 15:28 的 Class Search 快照不一致，已记录。25 日最终重抓需一并复核。
+
+### 10.5 验证
+
+2026-12-23 本地验证结果：
+
+- `python3 -m unittest discover -s tests -v`：29 个测试全部通过（解析、代表 section 选择、缓存、离线合并、从当前 payload POST 等）。
+- `python3 verify_details.py`：通过（0 error）；覆盖、schema、requirements 原文保留、组件类型、缓存与原始 HTML 检查均通过；仅保留上述 2 条 warning（DDA 6110 与 MSE 4020，另 26 条组件备注已在 `detail_meta.notes` 中）。
+- `verify.py`（live 只读，10 个曾需分桶的 subject）：所有 subject `missing = 0`；ENG / MAT / MED / MUS / PED 有一个或多个 component 仍超 50 班，无法得到完整真值，因此该脚本打印的 `MISMATCH`（`extra`）来自不可验证 component，不是漏课。
+- `verify2.py`（live 只读，逐课程补验上述不可验证 component）：ENG-LEC 7 门、MAT-TUT 24 门、MED-TUT 8 门、MUS-LEC 63 门、PED-LEC 20 门、PHY-LEC 24 门，`missing = 0`、`extra = 0`、`mismatched courses = 0`；ENG 1002 单课仍超过 50 班，无法单独验证。
+- `apply_sai.py --dry-run`：0 个 section 需要更新；SAI 中未在 SIS open 的 section 被跳过（AIE 1902 跳过 S02，AIE 1904 跳过 S04、S07）。
+
+### 10.6 25 日最终重抓要做什么
+
+1. 将 2026-12-23 快照 / 缓存移出工作副本（或删除），用 `scrape_full.py` 全量重抓 Class Search；不要复用 `data/parts` 旧缓存。
+2. 重跑 `apply_sai.py`。
+3. 重新抓取 Class Detail（`scrape_details.py` 会在 `snapshot_date` 变新后自动拒绝旧日期缓存；可用 `--refresh` 强制重抓），再合并。
+4. 运行 `verify.py`、`verify2.py`、`verify_details.py` 与全部单元测试；重新检查 MSE 4020 的 class number 不一致。
+5. 更新 README / About 弹窗中的快照日期与数字，确认无误后更新线上数据。

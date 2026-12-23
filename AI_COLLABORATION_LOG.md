@@ -1,11 +1,11 @@
 # AI 协作日志 / AI Collaboration Log
 
-**项目**：BetterSISSearch（2026 AI Vibe Coding 大赛参赛作品）
-**参赛者**：张琢晓（个人参赛）
+**项目**：BetterSISSearch
+**作者**：张琢晓
 **协作日期**：2026-11-23
 **AI 工具**：DeepSeek Harness（dsh）Web 会话；模型 `deepseek-official / deepseek-flash`；浏览器自动化工具 ego；1 个抓取子代理
 **会话规模**：47 轮对话，47 条自然语言指令，690 次工具调用，约 128 次用于自测的截图调用
-**整理说明**：本日志由参赛者在 11-23 原始会话基础上整理，保留原文与时间。原始会话保存在本地 dsh 会话库，可按评委要求提供。
+**整理说明**：本日志由作者在 11-23 原始会话基础上整理，保留原文与时间。原始会话保存在本地 dsh 会话库，可按需提供。
 
 > English abstract: This log records six rounds of human-AI collaboration on 2026-11-23. The human set requirements, judged trade-offs, reviewed copy and verified data. The AI implemented code, scraped data, self-tested the UI in a browser, and produced drafts for review. All quoted prompts are verbatim from the session. The raw session is kept locally and can be provided on request.
 
@@ -21,7 +21,7 @@
 
 我的判断很清楚：**这件事不需要 agent**。课程信息是静态的，一个静态站加快照就够了。agent 运行时查 SIS 既慢又贵，也没有必要。
 
-补充说明：本项目 11-23 16:37 从零开始，动机是解决自己选课的麻烦。当天 16:57 收到大赛征稿邮件，之后按比赛要求补齐文档与合规项。这里如实披露，避免“已有项目基础”的误会。
+补充说明：本项目 11-23 16:37 从零开始，动机是解决自己选课的麻烦。
 
 ---
 
@@ -171,7 +171,7 @@
 - `data/SCRAPE_REPORT.md`：抓取统计与完整性验证
 - `assets/`：交互自测截图（含暗黑模式）
 - `tutorial.html`：双语使用教程与 Q&A
-- 原始会话：本地 dsh 会话库，47 轮，可按评委要求提供
+- 原始会话：本地 dsh 会话库，47 轮，可按需提供
 
 ---
 
@@ -189,12 +189,12 @@
 
 ---
 
-## 七、11-24 提交准备补记
+## 七、11-24 文档与界面补记
 
-11-24 上午为提交材料做了一轮补充，仍然是“人提需求、AI 执行与自测”的方式：
+11-24 上午补了一轮文档与界面细节，仍然是“人提需求、AI 执行与自测”的方式：
 
 1. **修桌面端布局**：宽屏下课程详情列不受高度约束，section 多的课程会把整页撑长；补 `#detail` 的 flex / min-height 约束，页面回到单屏。
-2. **加“关于 / About”弹窗**：官方中英署名、个人参赛声明、数据快照日期、联系邮箱。
+2. **加“关于 / About”弹窗**：项目说明、数据快照日期、源码与联系邮箱。
 3. **README 增补图文**：加入“传统流程 vs BetterSISSearch”流程图，以及排课界面、class number 确认弹窗两张截图；流程图里的“自己的课表”用作者提供的周课表截图。
 4. **桌面视口实测**：用 ego 在 1400×813 视口走一遍 BetterSIS 侧流程（搜 MAT 1002 → 选 L01 LEC + T01 TUT → 确认），5 个操作、约 18 秒（自动化操作），得到 class number 1357 / 1367。
 5. **SIS 侧实测完成（11-24 10:07–10:10）**：人工登录后，从学生中心到 MAT 1002 加课成功，共 8 个页面、约 2 分 30 秒自动化操作：选学期（默认停在上一学期）→ Class Search（50 班警告）→ 50 个 section 中选 L01 → 先修/学分确认 → 加入购物车。截图见 `assets/sis-added.png`（姓名已模糊）。
@@ -204,13 +204,13 @@
 
 ---
 
-## 八、11-27 / 11-28 补记：学院专属课程数据补充与参赛前检查
+## 八、11-27 / 11-28 补记：学院专属课程数据补充与发布前检查
 
 1. **反馈触发**：有反馈指出，有些课程是学院专属的（如人工智能学院的 AIE 探索课），SIS Class Search 里教师一律显示 `Staff`，看不出谁教、上哪个主题。
 2. **11-27 同步 AIE1904**：从 SAI 人工智能学院官网课程页（`aie1904-spring2027`，数据来自页面自带接口 `api/aie-list?category=216`）取回 8 个 section 的时间、教师与主题；以 `data/sai_aie1904_spring2027.json` 落盘，`apply_sai.py` 叠加进 `data/courses.json`。核对方式：SAI 的教室代码（TC_301 / TC_204 / TA_314 / TA_313）与 SIS 同标签 section 的教室全部一致，确认 S01–S08 映射没有错位。
-3. **11-28 补齐 AIE1902**：参赛前复查发现同类的 AIE1902 也仍是 `Staff`，而 SAI 同样公布了课程页（11 个 section，`category=217`）；按同一流程补齐。`apply_sai.py` 改为自动遍历 `data/sai_aie*_spring2027.json`，幂等、可重放（`--dry-run` 只看变更）。
+3. **11-28 补齐 AIE1902**：发布前复查发现同类的 AIE1902 也仍是 `Staff`，而 SAI 同样公布了课程页（11 个 section，`category=217`）；按同一流程补齐。`apply_sai.py` 改为自动遍历 `data/sai_aie*_spring2027.json`，幂等、可重放（`--dry-run` 只看变更）。
 4. **文档同步**：README 数据节与已知局限、`data/SCRAPE_REPORT.md` §9（两张 section 明细表）、页面「关于」弹窗、教程 Q&A 都注明这两门课的时间/教师来源与时间口径（SAI 按 2 小时整块公布到 `:30`，SIS 课表格位渲染到 `:20`）。
-5. **参赛前检查（11-28）**：公网站点、教程、GitHub 仓库均返回 200；发布包不含 `logs/`、`.salt`、抓取脚本与任何凭据；署名在 README 文首与「关于」弹窗；AI 协作日志 8 节；README 的 498 门课 / 1574 个 section 与线上数据一致；全程只读 SIS，不选课、不写任何教务数据。
+5. **发布前检查（11-28）**：公网站点、教程、GitHub 仓库均返回 200；发布包不含 `logs/`、`.salt`、抓取脚本与任何凭据；README 文首与「关于」弹窗包含项目说明、链接与数据日期；AI 协作日志 8 节；README 的 498 门课 / 1574 个 section 与线上数据一致；全程只读 SIS，不选课、不写任何教务数据。
 
 ---
 
@@ -224,3 +224,26 @@
 3. **验证**：3 门课 + 2 个固定安排，自动组合结果与课程、固定安排均 0 重叠；早八模式下所有开始时间 ≥ 09:00；全周占满时正确提示「找不到组合」；撤销恢复原选择；中英文与 390px 移动端布局检查通过。
 4. **教程演示**：`tutorial.html` 第 4 步补入三张实拍（添加固定安排、自动组合弹窗、应用结果）；全部教程插图重拍为中英双语各一套（`assets/` 与 `assets/zh/`，随站点语言切换），明暗两组；问答加 Q11「它会考虑我的足球训练吗」。
 5. **人机分工**：人给出判据与取舍（固定安排复用选课、空闲时段不做、早八阈值 09:00），AI 负责实现、自测、截图与文档。
+
+---
+
+## 十、2026-12-23：25 日前的本地预刷新与 SIS Class Detail
+
+> 本轮只在 `/home/april/repo/projects/better-sissearch` 工作副本进行，未改 `../better-sissearch-pages` / `../better-sissearch-source`，未 commit / push / 发布；这是为 25 日最终重抓做的本地准备，不是最终快照。
+
+1. **目标**：在 25 日最终重抓前，先刷新一遍 2026-27 Term 2 的当前课表快照，并补齐 SIS class 详情供前端展示；SIS 全程只读。
+2. **Class Search 刷新（2026-12-23）**：清掉 11-23 的 per-subject 缓存后全量重抓，得到 903 门课 / 2042 个 section / 75 个 subject（上一版 498 / 1574 / 53）；失败 0、unreachable 0；`snapshot_date` 写入 2026-12-23。SAI 补充重跑后，SAI 页面的 19 个 section 中当前 open 的 16 个（AIE1902 10 个、AIE1904 6 个）已叠加；未 open 的不写入。
+3. **Class Detail**：新增 `scrape_details.py`：对每门课用 Class Search 结果行的 `View Details` action 读取一个代表 section（优先 LEC）的详情，解析为统一 `detail` schema，并用 `data/detail_parts/` 只缓存解析后的公开字段。全量 903 门课 903 / 903 有 detail（100%），失败 0；需求文本逐行保留（529 门课、964 行），组件 / 必选组件与 Enrollment Requirements 均为课程级。26 门课的 `Seminar` label 无法映射到类型码，保留 label 并记入 `detail_meta.notes`；另有 DDA 6110（必选 TUT 当前没有 open section）与 MSE 4020（详情页 class number 与快照不同）两条备注。没有编造任何 section 级 LEC↔TUT 配对。
+4. **前端**：`index.html` 的 `renderDetail()` 展示可选的 units、必选组件、requirements（5 类分组并保留全部原文行）和折叠的课程属性 / 简介 / 来源；无 detail 或缺少部分字段时按原样降级；中英 i18n 与明暗主题沿用现有机制。没有用 Class Detail 的教师字段覆盖 Class Search 教师。
+5. **验证**：29 个离线单元测试通过；新增 `verify_details.py` 通过（schema / 覆盖率 / requirements 原文 / 组件类型 / 缓存与原始 HTML 检查，0 error）；live 只读 `verify.py` 10 个 subject 全部 `missing=0`（5 个 subject 因 component 仍超 50 班无法得到完整真值，脚本的 `MISMATCH` 来自该不可验证部分），`verify2.py` 逐课程补验 `mismatched=0`；`apply_sai.py --dry-run` 0 个 section 需要更新。用本地静态服务器加载真实数据（另用一个只在内存中移除 detail、并保留一条 `requirements_text` 的测试副本验证降级），实测中 / 英、明 / 暗、无 detail 与其部分字段降级、冲突标红与自动组合（从 AIE 3007 + ACT 2111 的冲突组合自动找到 0 冲突组合）均通过；截图证据保存在本机临时目录，未写入仓库。
+6. **文档**：README 数据与边界 / 已知局限（中英）更新到 12-23 预刷新、Class Detail 覆盖与课程级口径；`data/SCRAPE_REPORT.md` 新增 §10（当前快照、字段、抽样、备注、验证、25 日步骤）；新建 `DEV.md`（抓取 / 合并命令、缓存与隐私红线、25 日 checklist；工作副本此前没有该文件，内容参考 source 仓库的 DEV.md 并为本次补充）。
+7. **未解决 / 25 日**：当前不是 25 日最终快照。25 日需清缓存重抓 Class Search、重跑 SAI、重抓并合并 Class Detail、复验 MSE 4020 等不一致、同步 README 与 `index.html` 关于弹窗的日期，然后再发布。本轮没有向 SIS 发送任何写操作。
+
+---
+
+## 十一、2026-12-23：项目整理与上线
+
+1. **项目整理**：项目回到个人项目。删除 `SUBMISSION.md` 与 `assets/about-modal.png`；清理 README、首页、AI 日志、DEV、FEEDBACK 中上一版遗留的活动署名与提交文案；页脚改为「BetterSISSearch · 个人项目 / Personal project」；两张排课截图裁掉旧页脚。
+2. **Star 入口**：首次访问弹窗新增可选的 `Star on GitHub` 次级按钮（源码仓库），主按钮仍是 `Got it`；中英双语文案。
+3. **上线**：将 2026-12-23 预刷新快照（903 门课 / 2042 个 section / 75 个 subject，含 Class Detail）发布到 GitHub Pages；同步源码仓库；About 弹窗日期同步到 2026-12-23；教程 Q&A 的课程 / 学科数字与 Class Detail、配对说明同步更新。
+4. **25 日仍待**：按 §10 清缓存重抓 Class Search、重跑 SAI、重抓并合并 Class Detail、复验 MSE 4020 等，再更新线上数据。

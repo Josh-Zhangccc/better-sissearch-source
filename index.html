@@ -89,7 +89,7 @@ button{font-family:inherit}
 /* ---------- layout ---------- */
 .layout{display:grid;grid-template-columns:344px 384px 1fr;height:calc(100vh - 82px)}
 
-/* ---------- attribution footer (competition requirement) ---------- */
+/* ---------- footer ---------- */
 .attrib{height:26px;display:flex;align-items:center;justify-content:center;gap:12px;padding:0 12px;
   background:var(--surface);border-top:1px solid var(--line);font-size:10.5px;color:var(--muted);
   white-space:nowrap;overflow:hidden}
@@ -198,6 +198,30 @@ main{padding:14px;overflow:auto;background:var(--bg)}
 .typehead{font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin:10px 0 5px}
 .typehead:first-child{margin-top:0}
 
+/* ---------- course detail (SIS class detail, optional) ---------- */
+.dreqline{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:7px;font-size:11px;color:var(--muted)}
+.dreqline .dlab{font-weight:700;font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+.dchip{display:inline-flex;align-items:center;border:1px solid var(--accent-line);background:var(--accent-soft);
+  color:var(--accent-2);border-radius:6px;padding:1px 7px;font-size:10.5px;font-weight:700}
+.dplus{color:var(--muted);font-size:11px}
+.dinfo{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.dsec{border:1px solid var(--line-2);border-radius:11px;background:var(--surface-2);padding:9px 11px}
+.dsecT{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.reqgroup+.reqgroup{margin-top:7px}
+.reqkind{font-size:10.5px;font-weight:700;color:var(--accent-2);margin-bottom:2px}
+.reqtext{font-size:11.5px;line-height:1.55;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.ddetails{border:1px solid var(--line-2);border-radius:11px;background:var(--surface-2);padding:7px 11px;font-size:11.5px}
+.ddetails>summary{cursor:pointer;font-size:11px;font-weight:700;color:var(--muted)}
+.ddetails>summary:hover{color:var(--accent-2)}
+.dgrid{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin-top:7px}
+.dgrid .dk{color:var(--muted);white-space:nowrap}
+.dgrid .dv{color:var(--ink);overflow-wrap:anywhere}
+.ddescWrap{margin-top:8px}
+.ddescWrap .dk{color:var(--muted);font-size:11px;margin-bottom:2px}
+.ddesc{font-size:11.5px;line-height:1.6;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto}
+.pairnote{font-size:10.5px;line-height:1.5;color:var(--muted);padding:0 2px}
+.dsrc{font-size:10px;line-height:1.5;color:var(--muted);padding:0 2px}
+
 /* ---------- timetable ---------- */
 .grid{position:relative;display:grid;grid-template-columns:46px repeat(5,1fr);grid-template-rows:26px repeat(13,1fr);
   background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;
@@ -265,8 +289,10 @@ main{padding:14px;overflow:auto;background:var(--bg)}
   text-underline-offset:2px;cursor:pointer}
 .sheet .actions{display:flex;gap:9px}
 .sheet .actions button{flex:1}
-.sheet .attr{border:1px solid var(--line-2);border-radius:10px;background:var(--surface-2);padding:10px 12px;
-  font-size:12px;line-height:1.55;color:var(--ink);margin:0 0 12px}
+.sheet .actions a{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:1px solid var(--line-2);border-radius:9px;padding:8px 12px;background:var(--surface-2);
+  color:var(--ink);font-size:12.5px;font-weight:650;text-decoration:none;transition:.15s}
+.sheet .actions a:hover{border-color:var(--accent-line);color:#fff}
 .sheet .fine{font-size:11px;line-height:1.6;color:var(--muted);margin:0 0 9px}
 .sheet a{color:var(--accent-2);text-decoration:none;border-bottom:1px solid var(--accent-line)}
 .sheet a:hover{border-bottom-color:var(--accent-2)}
@@ -304,12 +330,15 @@ body.guide-open header a.ghost{opacity:1;pointer-events:auto}
   #results{overflow:auto;flex:none;max-height:50vh}
   .panel{max-height:180px}
   .detailEmpty{padding:22px 14px}
+  .ddesc{max-height:none}
   main{padding:10px;overflow-x:auto;overflow-y:hidden}
   .grid{height:58vh;min-height:360px;min-width:560px}
 }
 @media (max-width:520px){
   .brand{display:none}
   .grid{min-width:520px}
+  .dgrid{grid-template-columns:1fr}
+  .dgrid .dk{white-space:normal}
 }
 </style>
 </head>
@@ -369,10 +398,8 @@ body.guide-open header a.ghost{opacity:1;pointer-events:auto}
   </main>
 </div>
 
-<footer class="attrib" aria-label="Competition attribution">
-  <span>2026 AI Vibe Coding 大赛 · 主办单位｜香港中文大学（深圳）人文社科学院跨文化交流学科部</span>
-  <span class="sep">·</span>
-  <span>2026 AI Vibe Coding Competition · Presented by the Division of Intercultural Communication, School of Humanities and Social Science, CUHK-Shenzhen</span>
+<footer class="attrib" aria-label="Project footer">
+  <span>BetterSISSearch · 个人项目 / Personal project</span>
 </footer>
 
 <!-- guide hint modal (first visit) -->
@@ -381,7 +408,13 @@ body.guide-open header a.ghost{opacity:1;pointer-events:auto}
     <h2 data-i18n="firstTime">First time here?</h2>
     <div class="langrow"><button class="langbtn" data-lang="en">English</button><button class="langbtn" data-lang="zh">中文</button></div>
     <p data-i18n="firstHint">Open the Guide in the top right. It shows how to search courses, pick sections, and copy your class numbers into SIS.</p>
-    <div class="actions"><button class="primary" id="guideOk" data-i18n="gotIt">Got it</button></div>
+    <p class="fine" data-i18n="firstStar">If it helps, a star on GitHub is appreciated.</p>
+    <div class="actions">
+      <a href="https://github.com/Josh-Zhangccc/better-sissearch-source" target="_blank" rel="noopener">
+        <span aria-hidden="true">★</span><span data-i18n="starGithub">Star on GitHub</span>
+      </a>
+      <button class="primary" id="guideOk" data-i18n="gotIt">Got it</button>
+    </div>
   </div>
 </div>
 
@@ -417,21 +450,12 @@ body.guide-open header a.ghost{opacity:1;pointer-events:auto}
   </div>
 </div>
 
-<!-- about / attribution modal -->
+<!-- about modal -->
 <div class="modal" id="aboutModal">
   <div class="sheet">
     <h2 data-i18n="aboutT">About BetterSISSearch</h2>
     <p data-i18n="aboutP">A read-only course planner for CUHK-SZ students. Search courses, build a timetable, check conflicts, and copy the 4-digit class numbers.</p>
-    <div class="attr">
-      <div><b>2026 AI Vibe Coding 大赛</b></div>
-      <div>主办单位｜香港中文大学（深圳）人文社科学院跨文化交流学科部</div>
-      <div style="margin-top:6px"><b>2026 AI Vibe Coding Competition</b></div>
-      <div>Presented by the Division of Intercultural Communication</div>
-      <div>School of Humanities and Social Science</div>
-      <div>The Chinese University of Hong Kong, Shenzhen</div>
-    </div>
-    <p class="fine">个人参赛作品，不代表主办单位或学校的官方立场。<br>An individual entry. It does not represent the organiser or the University.</p>
-    <p class="fine">课程数据 = 2026-27 Term 2 静态快照（2026-11-23 抓取），仅含 open 班级；AIE1902 / AIE1904 的时间与教师补自 SAI 官方课程页（2026-11-27/28），最终以 SIS 为准。<br>Course data: 2026-27 Term 2 snapshot, scraped 2026-11-23, open classes only; AIE1902 / AIE1904 times and instructors from the SAI official course pages (2026-11-27/28). SIS is authoritative.</p>
+    <p class="fine">课程数据 = 2026-27 Term 2 静态快照（2026-12-23 抓取），仅含 open 班级；课程详情（课程级学分、必选组件、选课要求）取自 SIS Class Detail（2026-12-23 只读抓取）。AIE1902 / AIE1904 的时间与教师补自 SAI 官方课程页（2026-11-27/28）。最终以 SIS 为准。<br>Course data: 2026-27 Term 2 snapshot scraped 2026-12-23, open classes only; class details (course-level units, required components, enrollment requirements) come from SIS Class Detail (read 2026-12-23). AIE1902 / AIE1904 times and instructors come from the SAI official course pages (2026-11-27/28). SIS is authoritative.</p>
     <p class="fine">源码 / Source: <a href="https://github.com/Josh-Zhangccc/better-sissearch-source" target="_blank" rel="noopener">better-sissearch-source</a><br>部署 / Deployment: <a href="https://github.com/Josh-Zhangccc/better-sissearch" target="_blank" rel="noopener">better-sissearch</a></p>
     <p class="fine">反馈 / Feedback: 125090969@link.cuhk.edu.cn</p>
     <div class="actions"><button class="primary" id="aboutOk" data-i18n="gotIt">Got it</button></div>
@@ -487,11 +511,20 @@ const I18N={
   y1:'Year 1',y2:'Year 2',y3:'Year 3',y4:'Year 4',postgrad:'Postgraduate',
   undergraduate:'Undergraduate',masters:"Master's / PhD",
   firstTime:'First time here?',firstHint:'Open the Guide in the top right. It shows how to search courses, pick sections, and copy your class numbers into SIS.',
+  firstStar:'If it helps, a star on GitHub is appreciated.',starGithub:'Star on GitHub',
   gotIt:'Got it',aboutT:'About BetterSISSearch',aboutP:'A read-only course planner for CUHK-SZ students. Search courses, build a timetable, check conflicts, auto-combine sections, keep fixed blocks, and copy the 4-digit class numbers.',conflict:'CONFLICT',selected:'SELECTED',select:'Select',noFixed:'No fixed meeting',
   autoCombine:'Auto-combine',myBlocks:'My fixed blocks',addBlock:'+ Add',noBlocks:'No fixed blocks yet',
   blockT:'Add a fixed block',blockP:'A standing commitment (training, work, commute). It takes up time and is counted in conflicts and auto-combine.',blockName:'Name',blockPh:'Football training, part-time job…',save:'Save',blockRemove:'Remove',blockTimeErr:'End time must be after start time.',blockDefaultName:'Fixed block',blockLabel:'Fixed',
   autoT:'Find a conflict-free combination',autoP:'Tries every section of the selected courses: one section per type, and any overlap with your other courses or fixed blocks is rejected.',avoidEarly:'Avoid classes starting before 09:00',autoRun:'Find combination',
-  autoNone:'No conflict-free combination found. Try removing a fixed block or turning off the morning rule.',autoNoOption:'{course} has no section that fits the current rules.',autoApplied:'Combination applied · {n} sections',autoUndo:'Undo'},
+  autoNone:'No conflict-free combination found. Try removing a fixed block or turning off the morning rule.',autoNoOption:'{course} has no section that fits the current rules.',autoApplied:'Combination applied · {n} sections',autoUndo:'Undo',
+  detailUnits:'{n} units',detailComponents:'Class components',detailRequiredTogether:'Select together',detailRequires:'Requires',
+  detailReqTitle:'Enrollment requirements',detailReqTarget:'Target students',detailReqPrereq:'Prerequisite',
+  detailReqCoreq:'Corequisite',detailReqExclusion:'Exclusion (cannot take)',detailReqOther:'Other',
+  detailMore:'Class details & attributes',detailGrading:'Grading',detailInstructionMode:'Instruction mode',
+  detailMedium:'Medium of instruction',detailClassDates:'Class dates',detailSample:'Sample section',
+  detailDescription:'Description',detailSource:'Source',detailSourceSis:'SIS class detail',
+  detailFetched:'fetched {date}',
+  detailPairingNote:'Section-level pairing is not provided in this data; confirm the final section combination in SIS.'},
  zh:{remove:'取消选择',unitCourse:'门',pinnedTag:'已选',year:'年级',guide:'指南',about:'关于',confirm:'确认选课',theme:'切换明暗',lang:'EN',
   searchPh:'搜索课程代码、名称或教师…',
   subject:'学科',level:'年级',day:'星期',time:'时间',instructor:'教师',reset:'重置',
@@ -509,11 +542,20 @@ const I18N={
   y1:'大一',y2:'大二',y3:'大三',y4:'大四',postgrad:'研究生',
   undergraduate:'本科',masters:'硕士 / 博士',
   firstTime:'第一次来？',firstHint:'先看右上角的指南。里面讲了怎么搜课、选 section、把 class number 复制到 SIS。',
+  firstStar:'觉得有用的话，欢迎去 GitHub 点个 Star。',starGithub:'去 GitHub 点 Star',
   gotIt:'我知道了',aboutT:'关于 BetterSISSearch',aboutP:'面向 CUHK-SZ 学生的只读选课规划工具。搜课、排表、查冲突、自动组合 section、固定个人安排，复制 4 位 class number。',conflict:'冲突',selected:'已选',select:'选',noFixed:'无固定时间',
   autoCombine:'自动组合',myBlocks:'我的固定安排',addBlock:'+ 添加',noBlocks:'还没有固定安排',
   blockT:'添加固定安排',blockP:'固定占用一段时间（训练、兼职、通勤等），参与冲突判断和自动组合。',blockName:'名称',blockPh:'周二晚足球训练、兼职…',save:'保存',blockRemove:'删除',blockTimeErr:'结束时间要晚于开始时间。',blockDefaultName:'固定安排',blockLabel:'固定',
   autoT:'自动找不冲突的组合',autoP:'遍历已选课程的每一个 section，每种类型选一个；与其它课程或固定安排重叠的组合会被排除。',avoidEarly:'不要早八（09:00 前开始）',autoRun:'开始查找',
-  autoNone:'没有找到不冲突的组合。试试删除一个固定安排，或关掉「不要早八」。',autoNoOption:'{course} 没有符合当前规则的 section。',autoApplied:'已应用组合 · {n} 个 section',autoUndo:'撤销'}
+  autoNone:'没有找到不冲突的组合。试试删除一个固定安排，或关掉「不要早八」。',autoNoOption:'{course} 没有符合当前规则的 section。',autoApplied:'已应用组合 · {n} 个 section',autoUndo:'撤销',
+  detailUnits:'{n} 学分',detailComponents:'课程组件',detailRequiredTogether:'需同时选',detailRequires:'需选择',
+  detailReqTitle:'选课要求',detailReqTarget:'目标学生',detailReqPrereq:'先修要求',
+  detailReqCoreq:'共修要求',detailReqExclusion:'互斥（不能同时修）',detailReqOther:'其它',
+  detailMore:'课程详情与属性',detailGrading:'评分方式',detailInstructionMode:'授课模式',
+  detailMedium:'授课语言',detailClassDates:'上课日期',detailSample:'示例 section',
+  detailDescription:'课程简介',detailSource:'数据来源',detailSourceSis:'SIS 课程详情',
+  detailFetched:'抓取于 {date}',
+  detailPairingNote:'具体 section 配对以 SIS 校验为准。'}
 };
 let lang=localStorage.getItem('bss.lang')||'en';
 function t(k){ const d=I18N[lang]||I18N.en; return d[k]||I18N.en[k]||k; }
@@ -536,6 +578,7 @@ let DATA = null;
 let year = localStorage.getItem(LS.year) || '';
 let selected = [];            // [{code, classNumber}]  — pinned = exactly this
 let currentCode = null;       // course shown in the right detail panel
+let detailOpen = false;       // keep the optional class-detail fold open across re-renders
 let filters = {subject:new Set(), level:new Set(), day:new Set(), time:new Set(), instructor:new Set()};
 let timeRange = {start:'', end:''};
 let openPanel = null;
@@ -812,10 +855,107 @@ function renderList(){
 }
 
 /* ---------------- right: detail ---------------- */
+/* Optional SIS class-detail data. Everything here degrades to nothing when a
+   course has no (or an older, partial) detail object. */
+const DETAIL_REQ_ORDER = ['target_students','prerequisite','corequisite','exclusion','other'];
+const DETAIL_REQ_LABEL = {target_students:'detailReqTarget',prerequisite:'detailReqPrereq',corequisite:'detailReqCoreq',exclusion:'detailReqExclusion',other:'detailReqOther'};
+function detailObj(c){
+  const d = c && c.detail;
+  return d && typeof d==='object' && !Array.isArray(d) ? d : null;
+}
+function detailComps(d){
+  return (Array.isArray(d.components) ? d.components : []).map(x=>{
+    if(typeof x==='string') return {type:x,label:x,required:false};
+    return x && typeof x==='object' ? x : null;
+  }).filter(Boolean);
+}
+function detailReqCodes(d, comps){
+  if(Array.isArray(d.required_components) && d.required_components.length){
+    return [...new Set(d.required_components.filter(x=>x!=null && String(x).trim()!=='').map(String))];
+  }
+  return [...new Set(comps.filter(x=>x.required && x.type!=null).map(x=>String(x.type)))];
+}
+function detailCompLabel(comps, code){
+  const hit = comps.find(x=>x.type!=null && String(x.type)===String(code) && x.label!=null && String(x.label).trim()!=='');
+  return hit ? String(hit.label) : String(code);
+}
+function detailReqKind(k){
+  return DETAIL_REQ_ORDER.indexOf(k)>=0 ? k : 'other';
+}
+function requiredComponentsHtml(c){
+  const d = detailObj(c);
+  if(!d) return '';
+  const comps = detailComps(d);
+  const codes = detailReqCodes(d, comps);
+  if(codes.length>1){
+    const chips = codes.map(code=>`<span class="dchip">${esc(detailCompLabel(comps,code))}</span>`).join('<span class="dplus">+</span>');
+    return `<div class="dreqline"><span class="dlab">${esc(t('detailRequiredTogether'))}</span>${chips}</div>`;
+  }
+  if(codes.length===1){
+    return `<div class="dreqline"><span class="dlab">${esc(t('detailRequires'))}</span><span class="dchip">${esc(detailCompLabel(comps,codes[0]))}</span></div>`;
+  }
+  const labels = [...new Set(comps.map(x=>x.label!=null && String(x.label).trim()!=='' ? String(x.label) : (x.type!=null ? String(x.type) : '')).filter(Boolean))];
+  if(!labels.length) return '';
+  return `<div class="dreqline"><span class="dlab">${esc(t('detailComponents'))}</span>${labels.map(l=>`<span class="dchip">${esc(l)}</span>`).join('')}</div>`;
+}
+function courseDetailHtml(c){
+  const d = detailObj(c);
+  if(!d || !Object.keys(d).length) return '';
+  /* requirements: keep every original line; unknown/blank kind falls back to "other" */
+  const reqs = (Array.isArray(d.requirements) ? d.requirements : []).map(r=>{
+    if(typeof r==='string') return {kind:'other', text:r};
+    if(!r || typeof r!=='object' || r.text==null) return null;
+    return {kind:detailReqKind(r.kind), text:String(r.text)};
+  }).filter(r=>r && r.text.trim()!=='');
+  let reqHtml='';
+  if(reqs.length){
+    const groups = DETAIL_REQ_ORDER.map(k=>{
+      const items = reqs.filter(r=>r.kind===k);
+      if(!items.length) return '';
+      return `<div class="reqgroup"><div class="reqkind">${esc(t(DETAIL_REQ_LABEL[k]))}</div>${items.map(r=>`<div class="reqtext">${esc(r.text)}</div>`).join('')}</div>`;
+    }).join('');
+    reqHtml = `<div class="dsec"><div class="dsecT">${esc(t('detailReqTitle'))}</div>${groups}</div>`;
+  }else if(d.requirements_text!=null && String(d.requirements_text).trim()!==''){
+    /* only the free-text form is available: show the original text as-is */
+    reqHtml = `<div class="dsec"><div class="dsecT">${esc(t('detailReqTitle'))}</div><div class="reqtext">${esc(String(d.requirements_text))}</div></div>`;
+  }
+  const rows=[];
+  const addRow=(label,val)=>{
+    if(val==null) return;
+    const s=String(val);
+    if(s.trim()==='') return;
+    rows.push(`<div class="dk">${esc(label)}</div><div class="dv">${esc(s)}</div>`);
+  };
+  addRow(t('detailGrading'),d.grading);
+  addRow(t('detailInstructionMode'),d.instruction_mode);
+  addRow(t('detailMedium'),d.medium_of_instruction);
+  addRow(t('detailClassDates'),d.class_dates);
+  addRow(t('detailSample'),d.sample_section);
+  let descHtml='';
+  if(d.description!=null && String(d.description).trim()!==''){
+    descHtml = `<div class="ddescWrap"><div class="dk">${esc(t('detailDescription'))}</div><div class="ddesc">${esc(String(d.description))}</div></div>`;
+  }
+  const moreHtml = (rows.length || descHtml)
+    ? `<details class="ddetails"${detailOpen?' open':''}><summary>${esc(t('detailMore'))}</summary>${rows.length?`<div class="dgrid">${rows.join('')}</div>`:''}${descHtml}</details>`
+    : '';
+  const srcBits=[];
+  if(d.source!=null && String(d.source).trim()!==''){
+    const raw=String(d.source);
+    srcBits.push(esc(t('detailSource'))+': '+esc(raw==='sis-class-detail'?t('detailSourceSis'):raw));
+  }
+  if(d.fetched_at!=null && String(d.fetched_at).trim()!==''){
+    srcBits.push(esc(t('detailFetched').replace('{date}',String(d.fetched_at))));
+  }
+  const srcHtml = srcBits.length ? `<div class="dsrc">${srcBits.join(' · ')}</div>` : '';
+  return `<div class="dinfo">${[reqHtml,moreHtml,srcHtml].filter(Boolean).join('')}<div class="pairnote">${esc(t('detailPairingNote'))}</div></div>`;
+}
 function renderDetail(){
   const box=$('#detail');
   const c=currentCode?course(currentCode):null;
   if(!c){ box.innerHTML='<div class="detailEmpty">'+t('pickCourse')+'</div>'; return; }
+  const d=detailObj(c);
+  const unitsHtml = d && d.units!=null && String(d.units).trim()!==''
+    ? esc(t('detailUnits').replace('{n}',String(d.units)))+' · ' : '';
   const byType=pickedOf(c.code);
   const otherM=selected.filter(p=>p.code!==c.code).flatMap(meetingsOf).concat(blockMeetings());
   const types=[...new Set(c.sections.map(s=>s.type))];
@@ -839,12 +979,15 @@ function renderDetail(){
   box.innerHTML=`<div class="dhead">
       <div class="code">${c.code}</div>
       <div class="ttl">${c.title}</div>
-      <div class="meta">${c.subject} · ${c.sections.length} sections · ${pickedLabel?t('picked')+' '+pickedLabel:t('notSelected')}</div>
+      <div class="meta">${c.subject} · ${unitsHtml}${c.sections.length} sections · ${pickedLabel?t('picked')+' '+pickedLabel:t('notSelected')}</div>
+      ${requiredComponentsHtml(c)}
     </div>
     <div id="detailBody"><div class="hintline">${t('pickOne')}</div>
-      <div class="seclist">${groups}</div></div>
+      <div class="seclist">${groups}</div>${courseDetailHtml(c)}</div>
     <div class="dfoot">${t('conflictsAllowed')}</div>`;
   box.querySelectorAll('.secrow').forEach(r=>r.onclick=()=>pickSection(c.code, r.dataset.cn));
+  const fold=box.querySelector('.ddetails');
+  if(fold) fold.addEventListener('toggle',()=>{detailOpen=fold.open;});
 }
 
 /* ---------------- timetable ---------------- */
@@ -921,7 +1064,7 @@ document.querySelector('main').addEventListener('click', e=>{
   if(currentCode){ currentCode=null; renderAll(); }
 });
 document.querySelector('aside.mid').addEventListener('click', e=>{
-  if(e.target.closest('.secrow')) return;
+  if(e.target.closest('.secrow, .dreqline, .dinfo')) return;
   if(currentCode){ currentCode=null; renderAll(); }
 });
 function renderAll(){renderPinned();renderBlocks();renderList();renderDetail();renderGrid();$('#confirmBtn').disabled=!selected.length;$('#autoBtn').disabled=!selected.length;}

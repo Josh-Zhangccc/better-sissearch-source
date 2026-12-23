@@ -1,17 +1,6 @@
 # BetterSISSearch
 
-**2026 AI Vibe Coding 大赛参赛作品**
-**Entry for the 2026 AI Vibe Coding Competition**
-
-> 2026 AI Vibe Coding 大赛
-> 主办单位｜香港中文大学（深圳）人文社科学院跨文化交流学科部
-> 2026 AI Vibe Coding Competition
-> Presented by the Division of Intercultural Communication
-> School of Humanities and Social Science
-> The Chinese University of Hong Kong, Shenzhen
-
-个人参赛作品，不代表主办单位或学校的官方立场。
-An individual entry. It does not represent the organiser or the University.
+个人项目 / Personal project
 
 在线体验 / Live demo: https://josh-zhangccc.github.io/better-sissearch/
 源码 / Source: https://github.com/Josh-Zhangccc/better-sissearch-source
@@ -64,7 +53,7 @@ BetterSISSearch 是一个面向 CUHK-SZ 学生的选课排表器。查课、排�
 
 1. 打开页面。首次进入按提示选择年级。可以切换中英文和明暗主题。
 2. 左侧搜索：课程编码、课名、教师。筛选：学科、层级、星期、时段、教师。
-3. 点击课程，查看它的 section。实线是已排入课表的 section，虚线是其他可选 section。时间重叠会标红。
+3. 点击课程，查看它的 section。有 SIS Class Detail 的课程还会显示学分、必选组件、选课要求与课程简介；这些是课程级信息，section 级配对以 SIS 校验为准。实线是已排入课表的 section，虚线是其他可选 section。时间重叠会标红。
 4. 在重叠区域重复点击，可以在几个冲突 section 之间循环切换。点击空白处取消选中。
 5. 点「自动组合」：工具遍历已选课程的 section，给出一组互不冲突的安排；勾选「不要早八」会排除 09:00 前开始的时间。结果直接落到课表，旁边有「撤销」。
 6. 有固定安排（如周二晚足球训练）时，点「我的固定安排 → + 添加」占用一段时间；它会显示在课表里，并参与冲突判断和自动组合。
@@ -76,25 +65,27 @@ BetterSISSearch 是一个面向 CUHK-SZ 学生的选课排表器。查课、排�
 ### 数据与边界
 
 - 数据源：SIS Class Search，2026-27 Term 2（strm 2620）公开课表快照。
-- 抓取日：2026-11-23。498 门课，1574 个 section，覆盖 53 个 subject。
-- 补充：AIE1902 / AIE1904 是学院专属探索课，SIS 中教师显示为 `Staff`；19 个 section 的授课时间与教师于 2026-11-27/28 取自 SAI 人工智能学院官方课程页（`apply_sai.py` + `data/sai_aie*_spring2027.json`，含每个 section 的主题）。
+- 线上数据：**2026-12-23 预刷新快照，不是 25 日的最终快照**。903 门课，2042 个 section，覆盖 75 个 subject；页面「关于」弹窗已同步到 2026-12-23。25 日最终重抓后再更新线上数据。上一版（2026-11-23）为 498 门课 / 1574 个 section / 53 个 subject。
+- Class 详情：2026-12-23 以只读方式读取 SIS Class Detail，903 / 903 门课已合并 `detail` 字段（课程级）：`units`、`components`、`required_components`、`requirements`、`requirements_text`、`grading`、`instruction_mode`、`medium_of_instruction`、`class_dates`、`description`、`sample_section`。详情抓取自该课程的一个代表 section，页面字段按课程级理解。
+- 补充：AIE1902 / AIE1904 是学院专属探索课，SIS 中教师显示为 `Staff`；SAI 人工智能学院官方课程页公布的 section 授课时间与教师于 2026-11-27/28 起叠加（`apply_sai.py` + `data/sai_aie*_spring2027.json`，含每个 section 的主题）。SAI 页面共 19 个 section；当前 2026-12-23 快照中对应课程 open 的是 16 个（AIE1902 10 个、AIE1904 6 个），未开出的 section 不写入。
 - 快照只包含抓取时 open 的班级。容量、名额、课程变动以 SIS 为准。
 - 运行时不需要 SIS，也不需要登录。全部数据随站点静态分发。
-- 已知局限：不提供容量信息；一节 lec 与多节 tut 的绑定关系不完整，可以先用 tut 的 class number 在 SIS 里反查 lec；部分课程有学院/年级限制（如 AIE 探索课），站点不校验选课资格，以 SIS 为准。
+- 已知局限：不提供容量信息；`components` / `required_components` 与 Enrollment Requirements 都是**课程级**，不表示哪个 LEC 与哪个 TUT 绑定。SIS 可读页面不提供 section 级 LEC↔TUT 配对；站点不编造配对，先按类型选 section，组合是否有效以 SIS 校验为准。部分课程有学院/年级限制（如 AIE 探索课），站点不校验选课资格，以 SIS 为准。
+- 课程详情字段来自 SIS 页面原文：需求文本按原文保留，分类（目标学生 / 先修 / 共修 / 互斥 / 其它）只是展示辅助。`Seminar` 等无法映射到 section 类型码的组件保留 label 并记录在 `detail_meta.notes`；`DDA 6110` 的必选 TUT 在当前 Class Search 中没有 open section，也如实注明。
 
 ### 隐私
 
 - 不需要账号。不收集姓名、学号、邮箱。
 - 选课状态只保存在浏览器本地（localStorage）。
 - 如启用匿名访问计数：只记录当日哈希标记，每日加盐，IP 和 User-Agent 不落盘，无法跨日关联，也无法识别个人。
-- 提交版可以关闭计数。
+- 访问计数可以在部署时关闭。
 
 ### AI 工具与分工
 
-- **AI 工具**：DeepSeek Harness（dsh）Web 对话，模型 `deepseek-flash`，含 1 个数据抓取子代理。
+- **AI 工具**：DeepSeek Harness（dsh）Web 对话，模型 `deepseek-flash`；2026-11-23 首版含 1 个数据抓取子代理，2026-12-23 的预刷新与 Class Detail 由本地 agent swarm（抓取 / 前端 / 合并 / 整合验证）完成。
 - **浏览器自动化**：ego，用于自测交互与截图（约 128 次截图调用）。
 - **人工部分**：需求定义、交互决策、文案审核、数据核验、部署判断。
-- **过程明细**：`AI_COLLABORATION_LOG.md`（6 轮迭代 + 3 篇补记：11-24、11-28 数据、11-28 功能）。
+- **过程明细**：`AI_COLLABORATION_LOG.md`（6 轮迭代 + 补记：11-24、11-28 数据、11-28 功能、12-23 预刷新与 Class Detail）。
 
 ### 用户反馈与改进
 
@@ -107,20 +98,20 @@ BetterSISSearch 是一个面向 CUHK-SZ 学生的选课排表器。查课、排�
 | U1（高年级理工科，同专业，2026-11-24） | 完整选课流程：18 学分；无早八；留出周二晚足球训练 | 10 分钟排完；同学用 SIS 约 2 小时，卡在时间查重 | 已做：自动组合（可选不要早八）+ 个人固定安排，冲突实时对齐 | 应用内功能；见「怎么用」第 5、6 步与 `AI_COLLABORATION_LOG.md` |
 | U2（低年级心理学，2026-11-24） | 简单体验后给出流程建议 | class number 只能逐条输入；“全部复制”用不上，实际是复制一个、去 SIS 粘贴、再下一个 | 已做：每行单独复制 + “复制下一个”进度（0/2 → 2/2），全部复制降为备用 | 截图见 `assets/fig-confirm.png`；线上版已更新 |
 
-**根据反馈计划改进**（提交前完成并补到上表）：
+**根据反馈计划改进**：
 
 - ✅ 逐条复制 class number：每行独立复制 + “复制下一个”进度，全部复制降为备用（已完成，见 U2）；
 - ✅ 自动找“不冲突的 section 组合”，可选“不要早八”（已完成，见 U1）；
 - ✅ 支持个人固定安排（如周二晚足球训练），参与冲突判断（已完成，见 U1）；
 - 显示空闲时段：评估后暂不做（优先用自动组合解决“找时间加课”，避免界面再堆信息）。
 
-说明：反馈来自本学期选课期的真实使用。不公开用户身份。改进会同步到本仓库的提交记录与截图。
+说明：反馈来自本学期选课期的真实使用。不公开用户身份。改进会同步到本仓库的记录与截图。
 
 ### 局限与下一步
 
-- 数据快照会过期。下一步加一键更新脚本，并在页面上显示数据日期。
+- 当前线上是 2026-12-23 预刷新版，不是最终版。2026-12-25 还需要清缓存重抓 Class Search、重跑 SAI 补充、重新抓取并合并 Class Detail、跑完整校验后再更新线上数据。
 - 容量信息需要额外数据源，本期不做。
-- lec / tut 绑定关系可以补全。
+- 课程组件与选课要求是课程级；SIS 不提供 section 级 LEC↔TUT 配对，站点不猜测，最终以 SIS 校验为准。
 - 只支持 2026-27 Term 2。下学期复用需要重新抓取。
 
 ---
@@ -169,7 +160,7 @@ A senior classmate's test: with the courses already known, **10 minutes** to bui
 
 1. Open the page. Pick your year on the first visit. Switch language and theme if needed.
 2. Search on the left: course code, title, instructor. Filter by subject, level, weekday, time and instructor.
-3. Click a course to see its sections. Solid blocks are scheduled sections. Dashed blocks are alternatives. Overlaps turn red.
+3. Click a course to see its sections. When SIS Class Detail is available, the panel also shows units, required components, enrollment requirements and the description; all of these are course-level, and section pairing is still verified by SIS. Solid blocks are scheduled sections. Dashed blocks are alternatives. Overlaps turn red.
 4. Click an overlapping area again to cycle through conflicting sections. Click empty space to clear the selection.
 5. Click **Auto-combine**: it walks the sections of the selected courses and returns a clash-free set; the no-morning option drops anything starting before 09:00. The result lands on the timetable, with an Undo next to it.
 6. For a standing commitment (Tuesday football, a part-time job), use **My fixed blocks → + Add**; the block shows on the timetable and takes part in conflict checks and Auto-combine.
@@ -181,25 +172,27 @@ No login. Nothing is written to SIS. No course data is modified.
 ### Data and boundaries
 
 - Source: SIS Class Search, 2026-27 Term 2 (strm 2620), a public schedule snapshot.
-- Scraped on 2026-11-23. 498 courses, 1574 sections, 53 subjects.
-- Supplement: AIE1902 / AIE1904 are college-run exploration courses that SIS lists with instructor `Staff`; the 19 sections' times and lecturers were added on 2026-11-27/28 from the SAI official course pages (`apply_sai.py` + `data/sai_aie*_spring2027.json`, including each section's topic).
+- Live data: a **2026-12-23 pre-refresh snapshot, not the final 25 Dec snapshot**. 903 courses, 2042 sections, 75 subjects; the About dialog is in sync with 2026-12-23. The final 25 Dec re-scrape will update the live data. The previous 2026-11-23 snapshot had 498 courses / 1574 sections / 53 subjects.
+- Class details: on 2026-12-23, SIS Class Detail was read in a read-only way; 903 / 903 courses now carry a course-level `detail` object (`units`, `components`, `required_components`, `requirements`, `requirements_text`, `grading`, `instruction_mode`, `medium_of_instruction`, `class_dates`, `description`, `sample_section`). The detail page was opened for one representative section of the course; its fields are course-level.
+- Supplement: AIE1902 / AIE1904 are college-run exploration courses that SIS lists with instructor `Staff`; section times and lecturers published on the SAI official course pages have been overlaid since 2026-11-27/28 (`apply_sai.py` + `data/sai_aie*_spring2027.json`, including each section's topic). The SAI pages list 19 sections in total; the 2026-12-23 snapshot contains the 16 that are open (10 for AIE1902, 6 for AIE1904). Sections that are not open are not written.
 - The snapshot includes open classes only. Seats and live changes remain authoritative in SIS.
 - Static data. No SIS access at runtime, no login.
-- Known limits: no seat capacity; lecture/tutorial bindings are incomplete (use a tutorial class number in SIS to find its lecture); some courses are restricted to a college or year (e.g. the AIE exploration courses) — eligibility is not checked here, SIS decides.
+- Known limits: no seat capacity; `components` / `required_components` and Enrollment Requirements are **course-level** and do not say which LEC is bound to which TUT. Readable SIS pages expose no section-level LEC↔TUT pairing; this site does not invent one — pick sections by type and let SIS validate the combination. Some courses are restricted to a college or year (e.g. the AIE exploration courses); eligibility is not checked here, SIS decides.
+- Detail text is kept as written on SIS: requirement lines are preserved verbatim; the five display groups (target students / prerequisite / corequisite / exclusion / other) are only a reading aid. Components whose labels cannot be mapped to a section type code (e.g. `Seminar`) keep their label and are recorded in `detail_meta.notes`; `DDA 6110` requires a TUT with no open section in the current Class Search snapshot, which is also recorded.
 
 ### Privacy
 
 - No account. No name, student ID or email is collected.
 - Selections stay in your browser (localStorage).
 - Optional anonymous visit count: a daily hashed marker with a per-day salt. IP and User-Agent are never written to disk. Keys cannot be linked across days or to a person.
-- Counting can be disabled in the submitted build.
+- Counting can be disabled in the deployment.
 
 ### AI tools and division of work
 
-- **AI tool**: DeepSeek Harness (dsh) web session, model `deepseek-flash`, plus one scraping subagent.
+- **AI tool**: DeepSeek Harness (dsh) web session, model `deepseek-flash`; the 2026-11-23 first build used one scraping subagent, and the 2026-12-23 pre-refresh plus Class Detail work was done by a local agent swarm (scraping / frontend / merge / integration checks).
 - **Browser automation**: ego for interaction self-testing and screenshots (~128 screenshots).
 - **Human work**: requirements, interaction decisions, copy review, data verification, deployment decisions.
-- **Details**: `AI_COLLABORATION_LOG.md` (6 rounds plus three follow-up notes: 11-24, the 11-28 data note, and the 11-28 feature note).
+- **Details**: `AI_COLLABORATION_LOG.md` (6 rounds plus follow-up notes: 11-24, the 11-28 data note, the 11-28 feature note, and the 12-23 pre-refresh + Class Detail note).
 
 ### User feedback and improvements
 
@@ -212,7 +205,7 @@ No login. Nothing is written to SIS. No course data is modified.
 | U1 (senior STEM, same major, 2026-11-24) | Full enrolment flow: 18 credits; no 8 a.m.; Tuesday evening football | 10 minutes vs ~2 hours for peers; conflict checking was the blocker | Done: Auto-combine (no-morning option) + fixed personal blocks, conflicts aligned live | In-app feature; see How to use steps 5–6 and `AI_COLLABORATION_LOG.md` |
 | U2 (lower-year psychology student, 2026-11-24) | Brief trial, then a workflow suggestion | Class numbers are entered one by one in SIS; “Copy all” is not usable; the real flow is copy one, paste in SIS, then the next | Done: per-row copy button + “Copy next” progress (0/2 → 2/2); copy-all kept as optional | Screenshot: `assets/fig-confirm.png`; live site updated |
 
-**Planned improvements from this feedback** (to be finished and added to the table before submission):
+**Planned improvements from this feedback**:
 
 - ✅ One-by-one class number copying: per-row copy button + “Copy next” progress; copy-all kept as optional (done, see U2);
 - ✅ Automatic conflict-free section combinations, with a “no 8 a.m.” option (done, see U1);
@@ -223,21 +216,7 @@ Notes: feedback comes from real use during this term's enrolment period. User id
 
 ### Limitations and next steps
 
-- The snapshot expires. Next: a one-click refresh, and a visible data date on the page.
+- The live data is a 2026-12-23 pre-refresh, not final. For 2026-12-25: clear the caches, re-scrape Class Search, re-run the SAI overlay, re-fetch and merge Class Detail, run the full checks, then update the live data.
 - Seat capacity needs another data source. Out of scope for now.
-- Complete the lecture/tutorial mapping.
+- Course components and enrollment requirements are course-level; SIS exposes no section-level LEC↔TUT pairing, so the site does not guess — SIS validates the final combination.
 - Only 2026-27 Term 2 is supported. Re-scrape for the next term.
-
----
-
-### 统一署名 / Required attribution
-
-署名位置：本 README 文首；作品页面**页脚**（每页可见）与右上角「关于 / About」弹窗（含数据快照日期与联系方式）。
-Attribution locations: the top of this README; the page footer (always visible) and the About dialog in the app (with data snapshot date and contact).
-
-2026 AI Vibe Coding 大赛
-主办单位｜香港中文大学（深圳）人文社科学院跨文化交流学科部
-2026 AI Vibe Coding Competition
-Presented by the Division of Intercultural Communication
-School of Humanities and Social Science
-The Chinese University of Hong Kong, Shenzhen

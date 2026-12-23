@@ -18,6 +18,9 @@ them on top of the SIS snapshot, so the pipeline stays reproducible:
 
 Only `instructor` and the single meeting time of the overlaid courses are
 touched; rooms, class numbers and every other course are left as scraped.
+An overlay section that SIS no longer lists (closed / cancelled) is skipped
+with a WARN — the rest of the overlay still applies; a whole course missing
+from SIS is still a hard error.
 
 Usage:
   python apply_sai.py            # write data/courses.json
@@ -78,8 +81,8 @@ def apply_overlay(data: dict, overlay: dict) -> int:
                   f"{new_meet[0][1]}–{new_meet[0][2]}{warn}")
             updated += 1
     if missing:
-        raise SystemExit(f"ERROR: {code} overlay names sections SIS does not "
-                         f"have: {missing}")
+        print(f"  WARN: SIS does not list overlay section(s) {missing} "
+              f"for {code}; skipped (rest of the overlay still applied)")
     extra = sorted(set(by_section) - {s["section"] for s in overlay["sections"]})
     if extra:
         print(f"  WARNING: SIS has sections the overlay does not cover: {extra}")

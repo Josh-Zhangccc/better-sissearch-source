@@ -277,6 +277,7 @@ def main() -> int:
             seen[cn] = code
     covered = sorted({e["subject"] for e in normalised.values()})
     merged = {"term": TERM,
+              "snapshot_date": time.strftime("%Y-%m-%d"),
               "count": len(normalised),
               "courses": sorted(normalised.values(),
                                 key=lambda c: (c["subject"], c["catalog"])),
