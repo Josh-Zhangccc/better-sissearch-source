@@ -634,7 +634,7 @@ const pad = n => String(n).padStart(2,'0');
 
 function saveSel(){ localStorage.setItem(LS.sel, JSON.stringify(selected)); }
 function shareClassNumbers(){
-  return [...new Set(selected.flatMap(p=>Object.values(p.byType||{})))].sort().join('');
+  return [...new Set(selected.flatMap(p=>Object.values(p.byType||{})))].join('');
 }
 function syncShareUrl(){
   try{
