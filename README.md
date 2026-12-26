@@ -67,15 +67,15 @@ BetterSISSearch 是一个面向 CUHK-SZ 学生的选课排表器。查课、排�
 ### 数据与边界
 
 - 数据源：SIS Class Search，2026-27 Term 2（strm 2620）公开课表快照。
-- 线上数据：**2026-12-23 预刷新快照，不是 25 日的最终快照**。903 门课，2045 个 section（含 3 个 AIE190x closed），覆盖 75 个 subject；页面「关于」弹窗已同步到 2026-12-23。25 日最终重抓后再更新线上数据。上一版（2026-11-23）为 498 门课 / 1574 个 section / 53 个 subject。
-- Class 详情：2026-12-23 以只读方式读取 SIS Class Detail，903 / 903 门课已合并 `detail` 字段（课程级）：`units`、`components`、`required_components`、`requirements`、`requirements_text`、`grading`、`instruction_mode`、`medium_of_instruction`、`class_dates`、`description`、`sample_section`。详情抓取自该课程的一个代表 section，页面字段按课程级理解。
+- 线上数据：**2026-12-26 最终快照**（2026-27 Term 2）。913 门课，2057 个 section（2054 open + 3 个 AIE190x closed），覆盖 76 个 subject；页面「关于」弹窗已同步到 2026-12-26。上一版（2026-12-23 预刷新）为 903 门课 / 2045 个 section / 75 个 subject；2026-11-23 首版为 498 门课 / 1574 个 section / 53 个 subject。
+- Class 详情：2026-12-26 以只读方式读取 SIS Class Detail，913 / 913 门课已合并 `detail` 字段（课程级）：`units`、`components`、`required_components`、`requirements`、`requirements_text`、`grading`、`instruction_mode`、`medium_of_instruction`、`class_dates`、`description`、`sample_section`。详情抓取自该课程的一个代表 section，页面字段按课程级理解。
 - 补充：AIE1902 / AIE1904 是学院专属探索课，SIS 中教师显示为 `Staff`；SAI 人工智能学院官方课程页公布的 section 授课时间与教师于 2026-11-27/28 起叠加（`apply_sai.py` + `data/sai_aie*_spring2027.json`，含每个 section 的主题）。SAI 页面共 19 个 section；当前快照包含全部 19 个：16 个 open + 3 个 closed（AIE1902 S02、AIE1904 S04/S07）。closed 班由 `scrape_aie_closed.py` 从 Class Search 的全量结果补入，并标记为 Closed。
 - 除 AIE1902 / AIE1904 的 closed 班外，快照只包含抓取时 open 的班级；closed 班仅作参考，不参与选择和自动组合。容量、名额、课程变动以 SIS 为准。
 - 运行时不需要 SIS，也不需要登录。全部数据随站点静态分发。
 - 已知局限：不提供容量信息；`components` / `required_components` 与 Enrollment Requirements 都是**课程级**，不表示哪个 LEC 与哪个 TUT 绑定。SIS 可读页面不提供 section 级 LEC↔TUT 配对；站点不编造配对，先按类型选 section，组合是否有效以 SIS 校验为准。部分课程有学院/年级限制（如 AIE 探索课），站点不校验选课资格，以 SIS 为准。
-- 课程详情字段来自 SIS 页面原文：需求文本按原文保留，分类（目标学生 / 先修 / 共修 / 互斥 / 其它）只是展示辅助。`Seminar` 等无法映射到 section 类型码的组件保留 label 并记录在 `detail_meta.notes`；`DDA 6110` 的必选 TUT 在当前 Class Search 中没有 open section，也如实注明。
+- 课程详情字段来自 SIS 页面原文：需求文本按原文保留，分类（目标学生 / 先修 / 共修 / 互斥 / 其它）只是展示辅助。`Seminar` 等无法映射到 section 类型码的组件保留 label 并记录在 `detail_meta.notes`；`DDA 6110` 与 `MBI 6011` 的必选 TUT 在当前 Class Search 中没有 open section，也如实注明。
 - 分享与 AI：选中的 class number 会连写进 URL 的 `c` 参数；AI / 脚本可直接读 URL，无需下载源码。`c` 里的关闭或不存在 class number 会被跳过并提示，本地已选状态不会被覆盖，直到用户改动。
-- AI 数据入口：`llms.txt` 给出数据格式、字段与按需检索方法；`data/index.json` 是紧凑课程索引（约 56 KB）；`data/instructors.json` 是教师 → 课程代码（仅 open 班，约 27 KB）；`data/subjects/<SUBJECT>.json` 是分科完整数据（每个通常 < 90 KB）。完整 `data/courses.json` 约 1.6 MB，不建议一次性加载到模型。
+- AI 数据入口：`llms.txt` 给出数据格式、字段与按需检索方法；`data/index.json` 是紧凑课程索引（约 56 KB）；`data/instructors.json` 是教师 → 课程代码（仅 open 班，约 31 KB）；`data/subjects/<SUBJECT>.json` 是分科完整数据（每个通常 < 90 KB）。完整 `data/courses.json` 约 1.6 MB，不建议一次性加载到模型。
 
 ### 隐私
 
@@ -86,10 +86,10 @@ BetterSISSearch 是一个面向 CUHK-SZ 学生的选课排表器。查课、排�
 
 ### AI 工具与分工
 
-- **AI 工具**：DeepSeek Harness（dsh）Web 对话，模型 `deepseek-flash`；2026-11-23 首版含 1 个数据抓取子代理，2026-12-23 的预刷新与 Class Detail 由本地 agent swarm（抓取 / 前端 / 合并 / 整合验证）完成。
+- **AI 工具**：DeepSeek Harness（dsh）Web 对话，模型 `deepseek-flash`；2026-11-23 首版含 1 个数据抓取子代理，2026-12-23 的预刷新与 Class Detail 由本地 agent swarm（抓取 / 前端 / 合并 / 整合验证）完成，2026-12-26 的最终重抓由本地 agent（dsh）完成。
 - **浏览器自动化**：ego，用于自测交互与截图（约 128 次截图调用）。
 - **人工部分**：需求定义、交互决策、文案审核、数据核验、部署判断。
-- **过程明细**：`AI_COLLABORATION_LOG.md`（6 轮迭代 + 补记：11-24、11-28 数据、11-28 功能、12-23 预刷新与 Class Detail）。
+- **过程明细**：`AI_COLLABORATION_LOG.md`（6 轮迭代 + 补记：11-24、11-28 数据、11-28 功能、12-23 预刷新与 Class Detail、12-26 最终重抓）。
 
 ### 用户反馈与改进
 
@@ -113,7 +113,7 @@ BetterSISSearch 是一个面向 CUHK-SZ 学生的选课排表器。查课、排�
 
 ### 局限与下一步
 
-- 当前线上是 2026-12-23 预刷新版，不是最终版。2026-12-25 还需要清缓存重抓 Class Search、重跑 SAI 补充、重新抓取并合并 Class Detail、跑完整校验后再更新线上数据。
+- 当前线上是 2026-12-26 最终快照（2026-27 Term 2）。下学期复用需要重新抓取。
 - 容量信息需要额外数据源，本期不做。
 - 课程组件与选课要求是课程级；SIS 不提供 section 级 LEC↔TUT 配对，站点不猜测，最终以 SIS 校验为准。
 - 只支持 2026-27 Term 2。下学期复用需要重新抓取。
@@ -178,15 +178,15 @@ No login. Nothing is written to SIS. No course data is modified.
 ### Data and boundaries
 
 - Source: SIS Class Search, 2026-27 Term 2 (strm 2620), a public schedule snapshot.
-- Live data: a **2026-12-23 pre-refresh snapshot, not the final 25 Dec snapshot**. 903 courses, 2045 sections (including 3 closed AIE190x sections), 75 subjects; the About dialog is in sync with 2026-12-23. The final 25 Dec re-scrape will update the live data. The previous 2026-11-23 snapshot had 498 courses / 1574 sections / 53 subjects.
-- Class details: on 2026-12-23, SIS Class Detail was read in a read-only way; 903 / 903 courses now carry a course-level `detail` object (`units`, `components`, `required_components`, `requirements`, `requirements_text`, `grading`, `instruction_mode`, `medium_of_instruction`, `class_dates`, `description`, `sample_section`). The detail page was opened for one representative section of the course; its fields are course-level.
+- Live data: the **2026-12-26 final snapshot** (2026-27 Term 2). 913 courses, 2057 sections (2054 open + 3 closed AIE190x sections), 76 subjects; the About dialog is in sync with 2026-12-26. The previous 2026-12-23 pre-refresh had 903 courses / 2045 sections / 75 subjects; the 2026-11-23 first snapshot had 498 courses / 1574 sections / 53 subjects.
+- Class details: on 2026-12-26, SIS Class Detail was read in a read-only way; 913 / 913 courses carry a course-level `detail` object (`units`, `components`, `required_components`, `requirements`, `requirements_text`, `grading`, `instruction_mode`, `medium_of_instruction`, `class_dates`, `description`, `sample_section`). The detail page was opened for one representative section of the course; its fields are course-level.
 - Supplement: AIE1902 / AIE1904 are college-run exploration courses that SIS lists with instructor `Staff`; section times and lecturers published on the SAI official course pages have been overlaid since 2026-11-27/28 (`apply_sai.py` + `data/sai_aie*_spring2027.json`, including each section's topic). The SAI pages list 19 sections in total; the current snapshot contains all 19: 16 open + 3 closed (AIE1902 S02, AIE1904 S04/S07). The closed sections are added by `scrape_aie_closed.py` from the all-seats Class Search query and marked Closed.
 - Apart from the closed AIE1902 / AIE1904 sections, the snapshot includes open classes only; closed sections are reference-only and are excluded from selection and Auto-combine. Seats and live changes remain authoritative in SIS.
 - Static data. No SIS access at runtime, no login.
 - Known limits: no seat capacity; `components` / `required_components` and Enrollment Requirements are **course-level** and do not say which LEC is bound to which TUT. Readable SIS pages expose no section-level LEC↔TUT pairing; this site does not invent one — pick sections by type and let SIS validate the combination. Some courses are restricted to a college or year (e.g. the AIE exploration courses); eligibility is not checked here, SIS decides.
-- Detail text is kept as written on SIS: requirement lines are preserved verbatim; the five display groups (target students / prerequisite / corequisite / exclusion / other) are only a reading aid. Components whose labels cannot be mapped to a section type code (e.g. `Seminar`) keep their label and are recorded in `detail_meta.notes`; `DDA 6110` requires a TUT with no open section in the current Class Search snapshot, which is also recorded.
+- Detail text is kept as written on SIS: requirement lines are preserved verbatim; the five display groups (target students / prerequisite / corequisite / exclusion / other) are only a reading aid. Components whose labels cannot be mapped to a section type code (e.g. `Seminar`) keep their label and are recorded in `detail_meta.notes`; `DDA 6110` and `MBI 6011` require a TUT with no open section in the current Class Search snapshot, which is also recorded.
 - Share and AI: selected class numbers are concatenated in the URL `c` parameter; AI / scripts can read that URL without downloading source. Closed or unknown class numbers in `c` are skipped with a notice; local selections are not overwritten until the user edits them.
-- AI data layers: `llms.txt` documents the format, fields and on-demand retrieval; `data/index.json` is a compact course index (~56 KB); `data/instructors.json` maps instructors to course codes (open sections only, ~27 KB); `data/subjects/<SUBJECT>.json` holds full course records per subject (usually <90 KB each). The full `data/courses.json` (~1.6 MB) should not be loaded into a model at once.
+- AI data layers: `llms.txt` documents the format, fields and on-demand retrieval; `data/index.json` is a compact course index (~56 KB); `data/instructors.json` maps instructors to course codes (open sections only, ~31 KB); `data/subjects/<SUBJECT>.json` holds full course records per subject (usually <90 KB each). The full `data/courses.json` (~1.6 MB) should not be loaded into a model at once.
 
 ### Privacy
 
@@ -197,10 +197,10 @@ No login. Nothing is written to SIS. No course data is modified.
 
 ### AI tools and division of work
 
-- **AI tool**: DeepSeek Harness (dsh) web session, model `deepseek-flash`; the 2026-11-23 first build used one scraping subagent, and the 2026-12-23 pre-refresh plus Class Detail work was done by a local agent swarm (scraping / frontend / merge / integration checks).
+- **AI tool**: DeepSeek Harness (dsh) web session, model `deepseek-flash`; the 2026-11-23 first build used one scraping subagent, the 2026-12-23 pre-refresh plus Class Detail work was done by a local agent swarm (scraping / frontend / merge / integration checks), and the 2026-12-26 final re-scrape was done by the local agent (dsh).
 - **Browser automation**: ego for interaction self-testing and screenshots (~128 screenshots).
 - **Human work**: requirements, interaction decisions, copy review, data verification, deployment decisions.
-- **Details**: `AI_COLLABORATION_LOG.md` (6 rounds plus follow-up notes: 11-24, the 11-28 data note, the 11-28 feature note, and the 12-23 pre-refresh + Class Detail note).
+- **Details**: `AI_COLLABORATION_LOG.md` (6 rounds plus follow-up notes: 11-24, the 11-28 data note, the 11-28 feature note, the 12-23 pre-refresh + Class Detail note, and the 12-26 final re-scrape).
 
 ### User feedback and improvements
 
@@ -224,7 +224,7 @@ Notes: feedback comes from real use during this term's enrolment period. User id
 
 ### Limitations and next steps
 
-- The live data is a 2026-12-23 pre-refresh, not final. For 2026-12-25: clear the caches, re-scrape Class Search, re-run the SAI overlay, re-fetch and merge Class Detail, run the full checks, then update the live data.
+- The live data is the 2026-12-26 final snapshot (2026-27 Term 2). Re-scrape for the next term.
 - Seat capacity needs another data source. Out of scope for now.
 - Course components and enrollment requirements are course-level; SIS exposes no section-level LEC↔TUT pairing, so the site does not guess — SIS validates the final combination.
 - Only 2026-27 Term 2 is supported. Re-scrape for the next term.

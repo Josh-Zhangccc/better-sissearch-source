@@ -291,3 +291,17 @@
 2. **`llms.txt`**：写给 agent 的数据说明，包含文件分层、按需检索步骤、字段 schema、`?c=` 链接生成方式和只读边界。
 3. **提示词与首访指南**：示例提示词改为指向数据说明和课程索引，并明确要求先读说明、按需读取，不要一次性加载完整 `data/courses.json`；弹窗步骤同步更新。
 4. **发布**：`publish.sh` 纳入 `llms.txt`、索引、教师表和分科文件；25 日重抓流程增加 `build_ai_data.py`。
+
+---
+
+## 十七、2026-12-26：最终重抓与上线
+
+按 §10 / DEV.md 的 25 日清单执行最终重抓（顺延一天），全程只读 SIS，未向教务系统发送任何写操作：
+
+1. **清缓存备份**：把 2026-12-23 的 `data/parts`、`data/detail_parts` 与 `courses.json` 移到工作副本之外的 `/home/april/bsss-backups/`，从零重抓。
+2. **Class Search**：清缓存后全量重抓 117 个 subject，耗时约 494 秒、571 次查询、100 次 View All Sections 展开；得到 **913 门课 / 2057 个 section（2054 open + 3 AIE190x closed）/ 76 个 subject**，失败 0、unreachable 0、无重复 class number。相比 12-23：+10 门课、+12 个 section、+1 个 subject（FEX）。
+3. **AIE 补充**：`scrape_aie_closed.py` 补入 3 个 closed 班（AIE1902 S02、AIE1904 S04/S07）；`apply_sai.py` 叠加 19 个 section 的时间与教师，dry-run 复验 0 个待更新。
+4. **Class Detail**：`scrape_details.py` 重新抓取 913 门课，913 / 913 成功、失败 0（`detail_meta.fetched_at = 2026-12-26`）；需求行 528 门 / 965 行，`detail_meta.notes` 28 条（26 个 `Seminar` label + DDA 6110 + MBI 6011）。MSE 4020 的 class number 漂移已消失：detail 与快照均为 `L01-LEC(3172)`。
+5. **AI 切片**：`build_ai_data.py` 重建 `data/index.json`（913 门）、`data/instructors.json`（729 位教师）与 76 个 `data/subjects/*.json`。
+6. **验证**：29 个单元测试通过；`verify_details.py` PASS（0 error）；`verify.py` 全部 subject `missing = 0`（超 50 班 component 的 `MISMATCH` 来自不可验证部分）；`verify2.py` 逐课程 `mismatched = 0`。
+7. **文档与发布**：README（中英）、`llms.txt`、`data/SCRAPE_REPORT.md` §11、About 弹窗日期更新到 2026-12-26；`publish.sh` 发布 Pages，源码仓库同步最终快照。

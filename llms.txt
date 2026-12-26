@@ -10,7 +10,7 @@ smallest slice needed:
 
 - `data/index.json` (~60 KB): compact array index of every course plus a
   subject -> file map.
-- `data/instructors.json` (~30 KB): instructor -> course codes, open sections
+- `data/instructors.json` (~31 KB): instructor -> course codes, open sections
   only. `Staff` means SIS has not published an instructor name yet.
 - `data/subjects/<SUBJECT>.json` (under ~100 KB each): full records for one
   subject, including sections, times, instructors, closed markers and class
@@ -35,12 +35,12 @@ smallest slice needed:
 ```json
 {
   "term": "2026-27 Term 2",
-  "snapshot_date": "2026-12-23",
+  "snapshot_date": "2026-12-26",
   "source": "sis-class-search",
-  "count": 903,
+  "count": 913,
   "fields": ["code", "title", "subject", "units", "open", "closed"],
   "subjects": {
-    "AIE": {"courses": 24, "file": "data/subjects/AIE.json"}
+    "AIE": {"courses": 25, "file": "data/subjects/AIE.json"}
   },
   "courses": [
     ["AIE 3007", "Machine Learning and Application", "AIE", 3, 4, 0]
@@ -53,7 +53,7 @@ smallest slice needed:
 ```json
 {
   "term": "2026-27 Term 2",
-  "snapshot_date": "2026-12-23",
+  "snapshot_date": "2026-12-26",
   "instructors": {"Ming LI": ["AIE 3203"]},
   "note": "Instructor -> course codes, open sections only."
 }
@@ -64,7 +64,7 @@ smallest slice needed:
 ```json
 {
   "term": "2026-27 Term 2",
-  "snapshot_date": "2026-12-23",
+  "snapshot_date": "2026-12-26",
   "subject": "AIE",
   "courses": [{
     "code": "AIE 1904",
@@ -94,7 +94,7 @@ smallest slice needed:
       "description": "...",
       "sample_section": "S01-SUP(2983)",
       "source": "sis-class-detail",
-      "fetched_at": "2026-12-23"
+      "fetched_at": "2026-12-26"
     }
   }]
 }

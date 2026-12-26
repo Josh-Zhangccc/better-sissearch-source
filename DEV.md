@@ -5,16 +5,16 @@ source, the read-only SIS scraper, the 2026-27 Term 2 class-schedule snapshot,
 and the SIS Class Detail overlay. The published site is deployed from
 `Josh-Zhangccc/better-sissearch` on GitHub Pages; this checkout is not served.
 
-## Current state (2026-12-23 pre-refresh)
+## Current state (2026-12-26 final)
 
-- `data/courses.json`: 903 courses / 2045 sections / 75 subjects (2042 open +
-  3 closed AIE190x sections), 903 / 903 courses with a `detail` object.
-  **This is a pre-refresh for the final
-  2026-12-25 re-scrape, not the final snapshot; it is the current live version.**
-- `snapshot_date`: 2026-12-23; `detail_meta.fetched_at`: 2026-12-23.
-- The About dialog in `index.html` is synced to 2026-12-23. Update it with the
-  final snapshot date on 25 Dec.
-- The previous 2026-11-23 snapshot was 498 courses / 1574 sections / 53 subjects.
+- `data/courses.json`: 913 courses / 2057 sections / 76 subjects (2054 open +
+  3 closed AIE190x sections), 913 / 913 courses with a `detail` object.
+  **This is the final 2026-27 Term 2 snapshot and the current live version.**
+- `snapshot_date`: 2026-12-26; `detail_meta.fetched_at`: 2026-12-26.
+- The About dialog in `index.html` is synced to 2026-12-26.
+- The previous 2026-12-23 pre-refresh was 903 courses / 2045 sections / 75
+  subjects; the 2026-11-23 first snapshot was 498 courses / 1574 sections / 53
+  subjects.
 
 ## Layout
 
@@ -22,9 +22,9 @@ and the SIS Class Detail overlay. The published site is deployed from
 |---|---|
 | `index.html`, `tutorial.html` | the static site (vanilla JS, no build step) |
 | `assets/`, `assets/en/`, `assets/zh/` | screenshots used by the README and tutorial (en + zh, light + dark) |
-| `data/courses.json` | the term snapshot the site loads (903 courses / 2045 sections) |
+| `data/courses.json` | the term snapshot the site loads (913 courses / 2057 sections) |
 | `data/index.json` | compact course index for AI retrieval (about 56 KB) |
-| `data/instructors.json` | instructor -> open-section course codes (about 27 KB) |
+| `data/instructors.json` | instructor -> open-section course codes (about 31 KB) |
 | `data/subjects/<SUBJECT>.json` | full course records per subject, built by `build_ai_data.py` |
 | `data/parts/<SUBJECT>.json` | parsed per-subject Class Search cache (resumable) |
 | `data/detail_parts/<SUBJECT>_<CATALOG>.json` | parsed SIS Class Detail cache, public fields only |
@@ -95,8 +95,7 @@ after it. `apply_sai.py` still fails if a whole overlaid course is missing, but
 a single overlay section that SIS no longer lists is skipped with a WARN and the
 rest of the overlay still applies. `scrape_details.py`
 writes `snapshot_date` untouched and refreshes `detail_meta`; its cache loader
-only reuses a detail file when `fetched_at >= snapshot_date`. On 2026-12-25,
-moving to a newer snapshot date
+only reuses a detail file when `fetched_at >= snapshot_date`. Moving to a newer snapshot date
 therefore invalidates the old detail cache automatically; `--refresh` forces
 the same behaviour explicitly. After a final re-scrape, re-check `data/parts`
 for stale subject files and confirm `data/failures.json` only lists genuine
@@ -104,7 +103,7 @@ empty subjects.
 
 ## Class Detail schema and boundaries
 
-Each course has an optional `detail` object (all 903 currently have one):
+Each course has an optional `detail` object (all 913 currently have one):
 
 `units`, `components`, `required_components`, `requirements`,
 `requirements_text`, `grading`, `instruction_mode`, `medium_of_instruction`,
@@ -118,9 +117,9 @@ cannot be mapped is kept as its label and recorded in `detail_meta.notes`.
 `components` / `required_components` and free-text Enrollment Requirements, not
 a LEC↔TUT binding. `sample_section` is only provenance for the fetched detail
 page. Instructors in `detail` are never used to overwrite the Class Search
-section instructors. Known 2026-12-23 caveats are enumerated in
-`data/SCRAPE_REPORT.md` §10.4 and `detail_meta.notes` (26 `Seminar` label
-fallbacks, DDA 6110 required TUT not open, MSE 4020 class-number drift).
+section instructors. Known 2026-12-26 caveats are enumerated in
+`data/SCRAPE_REPORT.md` §11.2 and `detail_meta.notes` (26 `Seminar` label
+fallbacks, DDA 6110 and MBI 6011 required TUT not open).
 
 ## Cache and privacy red lines
 
@@ -144,7 +143,7 @@ fallbacks, DDA 6110 required TUT not open, MSE 4020 class-number drift).
 - Do not fabricate section pairing or fill missing SIS facts by guessing. Record
   disagreements in `detail_meta.notes` instead.
 
-## 2026-12-25 final re-scrape checklist
+## Final re-scrape checklist (completed 2026-12-26)
 
 1. Move/delete `data/parts` and the old `data/detail_parts`; run `scrape_full.py`.
 2. Run `scrape_aie_closed.py`; then run `apply_sai.py`; confirm all 19
@@ -169,7 +168,7 @@ fallbacks, DDA 6110 required TUT not open, MSE 4020 class-number drift).
 It copies the site files and docs into `../better-sissearch-pages`, commits and
 pushes; GitHub Pages rebuilds in about a minute. The published repository holds
 only what the site needs (index/tutorial, README, docs, data, images) — not the
-scraper, cache or logs. Do not run it during the 2026-12-23 local prep.
+scraper, cache or logs.
 
 ## Privacy and boundaries
 

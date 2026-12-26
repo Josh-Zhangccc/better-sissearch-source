@@ -5,7 +5,7 @@
 - **生成时间**：2026-11-23
 - **输出**：`data/courses.json`（`term` / `count` / `courses` / `subjects`）
 
-> **当前快照（2026-12-23 预刷新）**：903 门课 / 2045 个 section（2042 open + 3 个 AIE190x closed）/ 75 个 subject，903 / 903 门课带有 Class Detail。它不是 25 日的最终快照；§1–§9 保留 2026-11-23 首次抓取的历史记录，当前数据与 Class Detail 详见 §10。
+> **当前快照（2026-12-26 最终）**：913 门课 / 2057 个 section（2054 open + 3 个 AIE190x closed）/ 76 个 subject，913 / 913 门课带有 Class Detail。§1–§9 保留 2026-11-23 首次抓取的历史记录，§10 为 2026-12-23 预刷新，当前数据与 Class Detail 以 §11 为准。
 
 ## 1. 总量
 
@@ -204,7 +204,7 @@ SIS 快照里 AIE 1902（AI Exploration II）与 AIE 1904（AI Exploration IV）
 
 ## 10. 2026-12-23 预刷新与 SIS Class Detail
 
-本节是 25 日最终重抓前的预刷新。**这不是 25 日的最终快照；当前线上就是这份 2026-12-23 快照，25 日会再重抓更新。**
+本节是 25 日最终重抓前的预刷新记录。**这不是最终快照；当前数据见 §11。**
 
 ### 10.1 当前 Class Search 快照
 
@@ -286,7 +286,7 @@ AIE1902 / AIE1904 特殊：SIS 当前 open 16 个、closed 3 个（AIE1902 S02�
 - `verify2.py`（live 只读，逐课程补验上述不可验证 component）：ENG-LEC 7 门、MAT-TUT 24 门、MED-TUT 8 门、MUS-LEC 63 门、PED-LEC 20 门、PHY-LEC 24 门，`missing = 0`、`extra = 0`、`mismatched courses = 0`；ENG 1002 单课仍超过 50 班，无法单独验证。
 - `apply_sai.py --dry-run`：0 个 section 需要更新；AIE1902 / AIE1904 的 19 个 section（16 open + 3 closed）均已叠加 SAI 时间与教师。
 
-### 10.6 25 日最终重抓要做什么
+### 10.6 25 日最终重抓要做什么（已在 §11 完成）
 
 1. 将 2026-12-23 快照 / 缓存移出工作副本（或删除），用 `scrape_full.py` 全量重抓 Class Search；不要复用 `data/parts` 旧缓存。
 2. 运行 `scrape_aie_closed.py`，再重跑 `apply_sai.py`。
@@ -294,3 +294,50 @@ AIE1902 / AIE1904 特殊：SIS 当前 open 16 个、closed 3 个（AIE1902 S02�
 4. 运行 `build_ai_data.py`，重建 `data/index.json`、`data/instructors.json` 与 `data/subjects/*.json`。
 5. 运行 `verify.py`、`verify2.py`、`verify_details.py` 与全部单元测试；重新检查 MSE 4020 的 class number 不一致。
 6. 更新 README / About 弹窗中的快照日期与数字，确认无误后更新线上数据。
+
+---
+
+## 11. 2026-12-26 最终重抓（原定 12-25）
+
+### 11.1 当前 Class Search 快照
+
+- **生成时间 / `snapshot_date`**：2026-12-26
+- **学期**：2026-27 Term 2（strm `2620`）
+- **数据源**：sis.cuhk.edu.cn Class Search，只读
+- **查询 subject**：117 个（`data/subjects.json`）；其中 41 个返回 0 门 open 课，76 个有课
+- **失败 / unreachable**：0 / 0；重复 class number：0
+
+| 指标 | 数值 |
+|---|---:|
+| 课程数（`count`） | **913** |
+| section 数（class 行） | **2057（2054 open + 3 AIE190x closed）** |
+| 覆盖 subject 数 | **76** |
+| 有 Class Detail 的课程 | **913 / 913（100.0%）** |
+| SAI 叠加的 AIE1902 / AIE1904 section | **19（16 open + 3 closed）** |
+
+section 类型分布：LEC 1229 · TUT 667 · THE 36 · LAB 28 · PRA 27 · SEM 26 · SUP 26 · RSC 14 · IND 3 · EXM 1。
+
+与 2026-12-23 预刷新（903 / 2045 / 75）相比：课程 +10、section +12、subject +1（新增 FEX，新增 13 门课程、移除 3 门 `FIN 6108` / `GEB 2505` / `GEC 2114`；新增 21 个 class number、移除 9 个）。AIE1902 / AIE1904 的 3 个 closed 班（AIE1902 S02、AIE1904 S04/S07）仍在快照中，只展示、不参与选择与自动组合。
+
+### 11.2 Class Detail 覆盖与字段
+
+- **覆盖**：913 / 913 门课（100.0%），失败 0；缓存 `data/detail_parts/` 共 913 个解析后的公开字段文件。
+- **需求行**：528 门课至少有一条 Enrollment Requirements，共 965 行；分类计数为目标学生 368、先修 258、其它 237、互斥 97、共修 5。
+- **备注**：`detail_meta.notes` 共 28 条——26 门课组件 label 为 `Seminar`（保留 label，不映射成 `SEM`），以及 `DDA 6110`、`MBI 6011` 详情要求 TUT 但当前 Class Search 只有 LEC。
+- **MSE 4020**：12-23 的 class number 不一致已消失——本轮 detail 与快照均为 `L01-LEC(3172)`（旧 `2826` 已不在快照中）。
+- **抽样**：AIE 3007（3 units，LEC + TUT 均 Required）、MAT 1002（3 units，先修 + 互斥）、BIM 3001、ACT 8004（0 units，`Seminar` label 备注）与上一版一致。
+
+### 11.3 验证
+
+2026-12-26 本地验证结果：
+
+- `python3 -m unittest discover -s tests -v`：29 个测试全部通过。
+- `python3 verify_details.py`：PASS（errors=0，warnings=2：DDA 6110、MBI 6011；其余 28 条备注见 `detail_meta.notes`）。
+- `verify.py`（live 只读，10 个曾需分桶的 subject）：所有 subject `missing = 0`；ENG / MAT / MED / MUS / PED 仍有 component 超 50 班，脚本打印的 `MISMATCH`（`extra`）来自不可验证 component，不是漏课。
+- `verify2.py`（live 只读，逐课程补验）：ENG-LEC 7 门、MAT-TUT 24 门、MED-TUT 8 门、MUS-LEC 63 门、PED-LEC 20 门、PHY-LEC 24 门，`missing = 0`、`extra = 0`、`mismatched courses = 0`；ENG 1002 单课仍超过 50 班，无法单独验证。
+- `apply_sai.py --dry-run`：19 个 section 已叠加后，0 个 section 需要更新。
+- `build_ai_data.py`：重建 `data/index.json`（913 门）、`data/instructors.json`（729 位教师）、`data/subjects/*.json`（76 个学科）。
+
+### 11.4 产物
+
+`data/courses.json`（913 门 / 2057 section，含 `detail` 与 `detail_meta`）、`data/detail_parts/`（913）、`data/index.json`、`data/instructors.json`、`data/subjects/*.json`（76）、`data/subjects.json`、`data/failures.json`。README、`llms.txt`、`index.html` 的 About 弹窗已同步到 2026-12-26；旧 2026-12-23 快照与缓存仅备份在工作副本之外，不进入仓库或发布包。
