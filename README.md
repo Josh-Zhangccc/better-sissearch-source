@@ -61,6 +61,7 @@ BetterSISSearch 是一个面向 CUHK-SZ 学生的选课排表器。查课、排�
 8. 教程（含截图）：`tutorial.html`
 9. 分享课表：选中课程后，地址栏会自动带上 `?c=...`（class number 连写，例如 `?c=29832844`）；复制地址栏发出，对方打开就能恢复同一张课表。GitHub Pages 上使用 query 链接，不使用 `/29832844/` 这种无文件路径。
 10. 想让 AI 帮忙：点右上角「AI 辅助」，里面有给本地 agent 的操作步骤和可复制的示例提示词。
+11. 导出课表：课表上方「导出图片」生成当前课表的 PNG（跟随当前明暗主题和语言）；「导出 .ics」生成日历文件，按每周重复，包含已选 section 与固定安排。
 
 无需登录。不写 SIS。不修改任何课程数据。
 
@@ -74,6 +75,7 @@ BetterSISSearch 是一个面向 CUHK-SZ 学生的选课排表器。查课、排�
 - 运行时不需要 SIS，也不需要登录。全部数据随站点静态分发。
 - 已知局限：不提供容量信息；`components` / `required_components` 与 Enrollment Requirements 都是**课程级**，不表示哪个 LEC 与哪个 TUT 绑定。SIS 可读页面不提供 section 级 LEC↔TUT 配对；站点不编造配对，先按类型选 section，组合是否有效以 SIS 校验为准。部分课程有学院/年级限制（如 AIE 探索课），站点不校验选课资格，以 SIS 为准。
 - 课程详情字段来自 SIS 页面原文：需求文本按原文保留，分类（目标学生 / 先修 / 共修 / 互斥 / 其它）只是展示辅助。`Seminar` 等无法映射到 section 类型码的组件保留 label 并记录在 `detail_meta.notes`；`DDA 6110` 与 `MBI 6011` 的必选 TUT 在当前 Class Search 中没有 open section，也如实注明。
+- 导出：PNG 跟随当前明暗主题和语言；ICS 按课程 Class Detail 的 `class_dates`（缺失时用学期范围）每周重复，不处理节假日、调课与考试，固定安排也会一并导出。
 - 分享与 AI：选中的 class number 会连写进 URL 的 `c` 参数；AI / 脚本可直接读 URL，无需下载源码。`c` 里的关闭或不存在 class number 会被跳过并提示，本地已选状态不会被覆盖，直到用户改动。
 - AI 数据入口：`llms.txt` 给出数据格式、字段与按需检索方法；`data/index.json` 是紧凑课程索引（约 56 KB）；`data/instructors.json` 是教师 → 课程代码（仅 open 班，约 31 KB）；`data/subjects/<SUBJECT>.json` 是分科完整数据（每个通常 < 90 KB）。完整 `data/courses.json` 约 1.6 MB，不建议一次性加载到模型。
 
@@ -172,6 +174,7 @@ A senior classmate's test: with the courses already known, **10 minutes** to bui
 8. Tutorial with screenshots: `tutorial.html`
 9. Share a schedule: after selecting sections, the address bar carries `?c=...` (class numbers concatenated, e.g. `?c=29832844`); copy the URL and the same timetable opens for whoever receives it. GitHub Pages uses the query form, not a file-less path like `/29832844/`.
 10. Want an AI to help? Click **AI help** in the top right for steps and an example prompt for a local agent.
+11. Export the timetable: **Export image** above the timetable saves a PNG in the current theme and language; **Export .ics** creates a calendar file that repeats weekly and includes the selected sections and fixed blocks.
 
 No login. Nothing is written to SIS. No course data is modified.
 
@@ -185,6 +188,7 @@ No login. Nothing is written to SIS. No course data is modified.
 - Static data. No SIS access at runtime, no login.
 - Known limits: no seat capacity; `components` / `required_components` and Enrollment Requirements are **course-level** and do not say which LEC is bound to which TUT. Readable SIS pages expose no section-level LEC↔TUT pairing; this site does not invent one — pick sections by type and let SIS validate the combination. Some courses are restricted to a college or year (e.g. the AIE exploration courses); eligibility is not checked here, SIS decides.
 - Detail text is kept as written on SIS: requirement lines are preserved verbatim; the five display groups (target students / prerequisite / corequisite / exclusion / other) are only a reading aid. Components whose labels cannot be mapped to a section type code (e.g. `Seminar`) keep their label and are recorded in `detail_meta.notes`; `DDA 6110` and `MBI 6011` require a TUT with no open section in the current Class Search snapshot, which is also recorded.
+- Exports: the PNG follows the current theme and language; the ICS repeats weekly over the course's Class Detail `class_dates` (falling back to the term range), does not handle holidays, room changes or exams, and includes fixed blocks.
 - Share and AI: selected class numbers are concatenated in the URL `c` parameter; AI / scripts can read that URL without downloading source. Closed or unknown class numbers in `c` are skipped with a notice; local selections are not overwritten until the user edits them.
 - AI data layers: `llms.txt` documents the format, fields and on-demand retrieval; `data/index.json` is a compact course index (~56 KB); `data/instructors.json` maps instructors to course codes (open sections only, ~31 KB); `data/subjects/<SUBJECT>.json` holds full course records per subject (usually <90 KB each). The full `data/courses.json` (~1.6 MB) should not be loaded into a model at once.
 

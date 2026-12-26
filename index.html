@@ -104,7 +104,11 @@ button{font-family:inherit}
 .attrib .aboutlink:hover{color:var(--ink)}
 aside.left{border-right:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;min-height:0}
 aside.mid{border-right:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;min-height:0}
-main{padding:14px;overflow:auto;background:var(--bg)}
+main{padding:14px;overflow:auto;background:var(--bg);display:flex;flex-direction:column;gap:10px;min-height:0}
+.ttbar{display:flex;align-items:center;gap:8px;flex:none;min-height:28px}
+.ttbar .tthint{margin-right:auto;font-size:10.5px;color:var(--muted);line-height:1.4}
+.ttbar .ghost{padding:5px 10px;font-size:11.5px}
+.ghost:disabled{opacity:.45;cursor:default;border-color:var(--line)}
 
 /* ---------- search + filters ---------- */
 .searchwrap{padding:13px 14px 8px}
@@ -241,7 +245,7 @@ main{padding:14px;overflow:auto;background:var(--bg)}
 /* ---------- timetable ---------- */
 .grid{position:relative;display:grid;grid-template-columns:46px repeat(5,1fr);grid-template-rows:26px repeat(13,1fr);
   background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;
-  height:calc(100vh - 82px);min-height:520px;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+  flex:1;height:auto;min-height:520px;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .grid .corner{border-bottom:1px solid var(--line)}
 .grid .dayhead{text-align:center;font-size:11.5px;color:var(--muted);border-bottom:1px solid var(--line);
   border-left:1px solid var(--line);padding-top:6px;font-weight:700;letter-spacing:.02em}
@@ -361,7 +365,9 @@ body.guide-open header a.ghost{opacity:1;pointer-events:auto}
   .detailEmpty{padding:22px 14px}
   .ddesc{max-height:none}
   main{padding:10px;overflow-x:auto;overflow-y:hidden}
-  .grid{height:58vh;min-height:360px;min-width:560px}
+  .ttbar{flex-wrap:wrap}
+  .ttbar .tthint{flex-basis:100%;margin-right:0}
+  .grid{height:58vh;min-height:360px;min-width:560px;flex:none}
 }
 @media (max-width:520px){
   .brand{display:none}
@@ -427,6 +433,11 @@ body.guide-open header a.ghost{opacity:1;pointer-events:auto}
 
   <!-- RIGHT: timetable -->
   <main>
+    <div class="ttbar">
+      <span class="tthint" data-i18n="exportHint">ICS repeats weekly; check holidays/changes with SIS</span>
+      <button class="ghost" id="exportPngBtn" disabled data-i18n="exportImage">Export image</button>
+      <button class="ghost" id="exportIcsBtn" disabled data-i18n="exportIcs">Export .ics</button>
+    </div>
     <div class="grid" id="grid"></div>
   </main>
 </div>
@@ -494,7 +505,7 @@ body.guide-open header a.ghost{opacity:1;pointer-events:auto}
 <div class="modal" id="aboutModal">
   <div class="sheet">
     <h2 data-i18n="aboutT">About BetterSISSearch</h2>
-    <p data-i18n="aboutP">A read-only course planner for CUHK-SZ students. Search courses, build a timetable, check conflicts, and copy the 4-digit class numbers.</p>
+    <p data-i18n="aboutP">A read-only course planner for CUHK-SZ students. Search courses, build a timetable, check conflicts, copy the 4-digit class numbers, and export the timetable as PNG or ICS.</p>
     <p class="fine">课程数据 = 2026-27 Term 2 静态快照（2026-12-26 抓取）：普通课程仅含 open 班；AIE1902 / AIE1904 额外列出 SIS 当前 closed 的 section（标记 Closed，仅供查看）。课程详情（课程级学分、必选组件、选课要求）取自 SIS Class Detail（2026-12-26 只读抓取）。AIE1902 / AIE1904 的时间与教师补自 SAI 官方课程页（2026-11-27/28）。最终以 SIS 为准。<br>Course data: 2026-27 Term 2 snapshot scraped 2026-12-26: regular courses list open classes only; AIE1902 / AIE1904 also list sections SIS currently marks closed (marked Closed, shown for reference). Class details (course-level units, required components, enrollment requirements) come from SIS Class Detail (read 2026-12-26). AIE1902 / AIE1904 times and instructors come from the SAI official course pages (2026-11-27/28). SIS is authoritative.</p>
     <p class="fine">源码 / Source: <a href="https://github.com/Josh-Zhangccc/better-sissearch-source" target="_blank" rel="noopener">better-sissearch-source</a><br>部署 / Deployment: <a href="https://github.com/Josh-Zhangccc/better-sissearch" target="_blank" rel="noopener">better-sissearch</a></p>
     <p class="fine">反馈 / Feedback: 125090969@link.cuhk.edu.cn</p>
@@ -584,7 +595,7 @@ const I18N={
   aiStep4:'It should return a link with ?c=...; opening it shows the visual timetable. You can also send your current timetable share link as a starting point. Confirm the plan and enroll in SIS yourself; neither this page nor the agent writes to SIS.',
   aiPromptLabel:'Example prompt',aiCopy:'Copy example prompt',aiCopied:'Copied ✓',
   aiPrompt:'I need your help planning my courses.\nCourse selection page: {base}\nCourse data index: {index}\nData guide: {guide}\n\nYou need to learn the constraints for course selection: scheduling constraints, instructor preferences, major requirements, credit load, etc., to help with course selection.\nRead the data guide first and retrieve course data on demand; do not load the full data/courses.json (about 1.6 MB) at once.\n\nYou should return a link, for example: {base}?c=29832844\nHere ?c= is a set of 4-digit class numbers looked up in the course data (each 4 digits, concatenated); this link gives a visual timetable.',
-  gotIt:'Got it',aboutT:'About BetterSISSearch',aboutP:'A read-only course planner for CUHK-SZ students. Search courses, build a timetable, check conflicts, auto-combine sections, keep fixed blocks, and copy the 4-digit class numbers.',conflict:'CONFLICT',selected:'SELECTED',select:'Select',noFixed:'No fixed meeting',
+  gotIt:'Got it',aboutT:'About BetterSISSearch',aboutP:'A read-only course planner for CUHK-SZ students. Search courses, build a timetable, check conflicts, auto-combine sections, keep fixed blocks, copy the 4-digit class numbers, and export the timetable as PNG or ICS.',conflict:'CONFLICT',selected:'SELECTED',select:'Select',noFixed:'No fixed meeting',
   autoCombine:'Auto-combine',myBlocks:'My fixed blocks',addBlock:'+ Add',noBlocks:'No fixed blocks yet',
   blockT:'Add a fixed block',blockP:'A standing commitment (training, work, commute). It takes up time and is counted in conflicts and auto-combine.',blockName:'Name',blockPh:'Football training, part-time job…',save:'Save',blockRemove:'Remove',blockTimeErr:'End time must be after start time.',blockDefaultName:'Fixed block',blockLabel:'Fixed',
   autoT:'Find a conflict-free combination',autoP:'Tries every section of the selected courses: one section per type, and any overlap with your other courses or fixed blocks is rejected.',avoidEarly:'Avoid classes starting before 09:00',autoRun:'Find combination',
@@ -597,6 +608,7 @@ const I18N={
   detailDescription:'Description',detailSource:'Source',detailSourceSis:'SIS class detail',
   detailFetched:'fetched {date}',
   detailPairingNote:'Section-level pairing is not provided in this data; confirm the final section combination in SIS.',
+  exportImage:'Export image',exportIcs:'Export .ics',exportHint:'ICS repeats weekly; check holidays/changes with SIS',exportEmpty:'No timetable to export yet',icsExported:'Exported .ics',imageExported:'Exported image',exportFailed:'Export failed',timetableTitle:'Timetable',exportFooter:'Generated by BetterSISSearch · data snapshot {date} · SIS is authoritative',
   closed:'Closed',closedHint:'Closed sections are for reference only: they cannot be selected or used by Auto-combine.'},
  zh:{remove:'取消选择',unitCourse:'门',pinnedTag:'已选',year:'年级',guide:'指南',about:'关于',source:'源码',confirm:'确认选课',theme:'切换明暗',lang:'EN',
   searchPh:'搜索课程代码、名称或教师…',
@@ -628,7 +640,7 @@ const I18N={
   aiStep4:'它应当返回一个带 ?c=... 的链接；打开即可看到可视化课表。也可以先把你当前的课表分享链接发给它作为起点。确认方案后回到 SIS 自行加课；页面和 agent 都不会写入 SIS。',
   aiPromptLabel:'示例提示词',aiCopy:'复制示例提示词',aiCopied:'已复制 ✓',
   aiPrompt:'我需要你帮我辅助选课\n选课链接：{base}\n课程数据索引：{index}\n数据说明：{guide}\n\n你需要了解用户关于选课的约束：时间约束，教授偏好，专业要求，学分数量等，以辅助用户进行选课\n请先阅读数据说明，按需检索课程数据，不要一次性读取完整的 data/courses.json（约 1.6MB）。\n\n你应当返回链接，例如：{base}?c=29832844\n其中 ?c= 是由若干四位数字组成的 class number 集合（每个 4 位，多个直接连写），这将直接给用户可视化的课表信息',
-  gotIt:'我知道了',aboutT:'关于 BetterSISSearch',aboutP:'面向 CUHK-SZ 学生的只读选课规划工具。搜课、排表、查冲突、自动组合 section、固定个人安排，复制 4 位 class number。',conflict:'冲突',selected:'已选',select:'选',noFixed:'无固定时间',
+  gotIt:'我知道了',aboutT:'关于 BetterSISSearch',aboutP:'面向 CUHK-SZ 学生的只读选课规划工具。搜课、排表、查冲突、自动组合 section、固定个人安排，复制 4 位 class number，导出课表 PNG 或 ICS。',conflict:'冲突',selected:'已选',select:'选',noFixed:'无固定时间',
   autoCombine:'自动组合',myBlocks:'我的固定安排',addBlock:'+ 添加',noBlocks:'还没有固定安排',
   blockT:'添加固定安排',blockP:'固定占用一段时间（训练、兼职、通勤等），参与冲突判断和自动组合。',blockName:'名称',blockPh:'周二晚足球训练、兼职…',save:'保存',blockRemove:'删除',blockTimeErr:'结束时间要晚于开始时间。',blockDefaultName:'固定安排',blockLabel:'固定',
   autoT:'自动找不冲突的组合',autoP:'遍历已选课程的每一个 section，每种类型选一个；与其它课程或固定安排重叠的组合会被排除。',avoidEarly:'不要早八（09:00 前开始）',autoRun:'开始查找',
@@ -641,6 +653,7 @@ const I18N={
   detailDescription:'课程简介',detailSource:'数据来源',detailSourceSis:'SIS 课程详情',
   detailFetched:'抓取于 {date}',
   detailPairingNote:'具体 section 配对以 SIS 校验为准。',
+  exportImage:'导出图片',exportIcs:'导出 .ics',exportHint:'ICS 按每周重复；节假日/调课以 SIS 为准',exportEmpty:'还没有可导出的课表',icsExported:'已导出 .ics',imageExported:'已导出图片',exportFailed:'导出失败',timetableTitle:'课表',exportFooter:'由 BetterSISSearch 生成 · 数据快照 {date} · 最终以 SIS 为准',
   closed:'已关闭',closedHint:'已关闭的 section 仅供查看，不能选择，也不参与自动组合。'}
 };
 let lang=localStorage.getItem('bss.lang')||'en';
@@ -1178,6 +1191,19 @@ function renderDetail(){
 }
 
 /* ---------------- timetable ---------------- */
+function timetableItems(){
+  const items=[];
+  for(const p of selected){
+    const c=course(p.code); if(!c) continue;
+    for(const ps of pickedSections(p.code))
+      for(const m of ps.section.meetings) items.push({p,c,s:ps.section,m});
+  }
+  for(const b of blocks)
+    items.push({isBlock:true,block:b,p:null,c:{code:t('blockLabel'),title:b.title},
+      s:{section:'',type:'FIX',class_number:''},
+      m:{day:b.day,start:b.start,end:b.end,raw:`${DAY_LABEL[b.day]||b.day} ${b.start}–${b.end}`}});
+  return items;
+}
 function renderGrid(){
   const g=$('#grid'); g.innerHTML='';
   g.appendChild(el('div','corner',''));
@@ -1186,16 +1212,7 @@ function renderGrid(){
     g.appendChild(el('div','hourlabel',pad(h)+':00'));
     for(let i=0;i<DAYS.length;i++) g.appendChild(el('div','cell',''));
   }
-  const items=[];
-  for(const p of selected){
-    const c=course(p.code); if(!c) continue;
-    for(const ps of pickedSections(p.code))
-      for(const m of ps.section.meetings) items.push({p,c,s:ps.section,m});
-  }
-  for(const b of blocks)
-    items.push({isBlock:true, p:null, c:{code:t('blockLabel'), title:b.title},
-      s:{section:'', type:'FIX', class_number:''},
-      m:{day:b.day, start:b.start, end:b.end, raw:`${DAY_LABEL[b.day]||b.day} ${b.start}–${b.end}`}});
+  const items=timetableItems();
   function place(it,ghost){
     const di=DAYS.indexOf(it.m.day); if(di<0) return;
     const s0=toMin(it.m.start), e0=toMin(it.m.end);
@@ -1246,16 +1263,311 @@ function renderGrid(){
     }
   }
 }
+/* ---------------- export timetable ---------------- */
+function downloadBlob(blob, filename){
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function exportBaseName(){
+  const slug=String(DATA.term||'timetable').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  return 'bettersissearch-'+(slug?slug+'-':'')+'timetable';
+}
+function parseClassDates(s){
+  const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s*-\s*(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(s||'').trim());
+  if(!m) return null;
+  const start=new Date(Date.UTC(+m[3],+m[1]-1,+m[2]));
+  const end=new Date(Date.UTC(+m[6],+m[4]-1,+m[5]));
+  return (isNaN(start)||isNaN(end)||end<start)?null:{start,end};
+}
+let TERM_RANGE=null;
+function termRange(){
+  if(TERM_RANGE) return TERM_RANGE;
+  const counts=new Map();
+  for(const c of DATA.courses){
+    const raw=c.detail&&c.detail.class_dates; if(!raw) continue;
+    counts.set(raw,(counts.get(raw)||0)+1);
+  }
+  let best=null,bn=0;
+  for(const [raw,n] of counts) if(n>bn){bn=n;best=raw;}
+  TERM_RANGE=parseClassDates(best)||{start:new Date(Date.UTC(2027,0,11)),end:new Date(Date.UTC(2027,4,14))};
+  return TERM_RANGE;
+}
+const DAY_INDEX={Mo:1,Tu:2,We:3,Th:4,Fr:5,Sa:6,Su:0};
+const DAY_LABEL_ZH={Mo:'周一',Tu:'周二',We:'周三',Th:'周四',Fr:'周五',Sa:'周六',Su:'周日'};
+function dayLabel(d){ return lang==='zh'?(DAY_LABEL_ZH[d]||d):(DAY_LABEL[d]||d); }
+function firstMeetingDate(range,day){
+  const target=DAY_INDEX[day]; if(target===undefined) return null;
+  const d=new Date(range.start.getTime());
+  const delta=(target-d.getUTCDay()+7)%7;
+  d.setUTCDate(d.getUTCDate()+delta);
+  return d<=range.end?d:null;
+}
+function icsUtc(date,minutes){
+  return new Date(Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate(),0,minutes)-8*3600000);
+}
+function icsStamp(d){
+  const p=n=>String(n).padStart(2,'0');
+  return `${d.getUTCFullYear()}${p(d.getUTCMonth()+1)}${p(d.getUTCDate())}T${p(d.getUTCHours())}${p(d.getUTCMinutes())}${p(d.getUTCSeconds())}Z`;
+}
+function icsEsc(s){
+  return String(s==null?'':s).replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;');
+}
+function foldIcsLine(line){
+  if(new TextEncoder().encode(line).length<=75) return line;
+  const enc=new TextEncoder(); const parts=[]; let cur='',bytes=0;
+  for(const ch of line){
+    const b=enc.encode(ch).length;
+    if(bytes+b>75){ parts.push(cur); cur=' '+ch; bytes=1+b; }
+    else { cur+=ch; bytes+=b; }
+  }
+  if(cur) parts.push(cur);
+  return parts.join('\r\n');
+}
+function buildIcsText(){
+  const items=timetableItems();
+  if(!items.length) return '';
+  const def=termRange();
+  const events=[];
+  for(const it of items){
+    if(DAY_INDEX[it.m.day]===undefined || !it.m.start || !it.m.end) continue;
+    const sMin=toMin(it.m.start), eMin=toMin(it.m.end);
+    if(eMin<=sMin) continue;
+    let range=def;
+    if(!it.isBlock && it.c && it.c.detail){
+      const r=parseClassDates(it.c.detail.class_dates);
+      if(r) range=r;
+    }
+    const first=firstMeetingDate(range,it.m.day); if(!first) continue;
+    const start=icsUtc(first,sMin), end=icsUtc(first,eMin);
+    const weeks=Math.floor((range.end.getTime()-first.getTime())/(7*86400000));
+    const lastStart=new Date(start.getTime()+weeks*7*86400000);
+    const uid=it.isBlock
+      ? `bsss-fix-${it.block.id}-${it.m.day}-${it.m.start.replace(':','')}@better-sissearch`
+      : `bsss-${it.s.class_number}-${it.m.day}-${it.m.start.replace(':','')}@better-sissearch`;
+    const summary=it.isBlock?it.c.title:`${it.c.code} ${it.s.type} (${it.s.section})`;
+    const desc=it.isBlock
+      ? `${it.c.title} · ${it.m.start}–${it.m.end}`
+      : [it.c.title,`Section ${it.s.section} · ${it.s.type} · Class ${it.s.class_number}`,it.s.instructor?`Instructor ${it.s.instructor}`:''].filter(Boolean).join('\n');
+    events.push({start,end,lastStart,uid,summary,desc,loc:it.isBlock?'':(it.s.room||''),cat:it.isBlock?'Personal':'Course'});
+  }
+  if(!events.length) return '';
+  events.sort((a,b)=>a.start-b.start||a.summary.localeCompare(b.summary));
+  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//BetterSISSearch//Timetable//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH',
+    'X-WR-CALNAME:'+icsEsc('BetterSISSearch '+(DATA.term||'').trim()),'X-WR-TIMEZONE:Asia/Shanghai'];
+  const stamp=icsStamp(new Date());
+  for(const ev of events){
+    lines.push('BEGIN:VEVENT','UID:'+icsEsc(ev.uid),'DTSTAMP:'+stamp,'DTSTART:'+icsStamp(ev.start),'DTEND:'+icsStamp(ev.end));
+    if(ev.lastStart.getTime()>ev.start.getTime()) lines.push('RRULE:FREQ=WEEKLY;UNTIL='+icsStamp(ev.lastStart));
+    lines.push('SUMMARY:'+icsEsc(ev.summary));
+    if(ev.loc) lines.push('LOCATION:'+icsEsc(ev.loc));
+    if(ev.desc) lines.push('DESCRIPTION:'+icsEsc(ev.desc));
+    lines.push('CATEGORIES:'+ev.cat,'END:VEVENT');
+  }
+  lines.push('END:VCALENDAR');
+  return lines.map(foldIcsLine).join('\r\n')+'\r\n';
+}
+function exportIcs(){
+  const text=buildIcsText();
+  if(!text){toast(t('exportEmpty'));return;}
+  downloadBlob(new Blob([text],{type:'text/calendar;charset=utf-8'}),exportBaseName()+'.ics');
+  toast(t('icsExported'));
+}
+function canvasTheme(){
+  const root=getComputedStyle(document.documentElement);
+  const get=(n,fb)=>{const v=root.getPropertyValue(n).trim();return v||fb;};
+  const lec=get('--lec','#5b4bd6'),tut=get('--tut','#0b8f82'),sup=get('--sup','#b45309');
+  const lecBg=get('--lec-bg','rgba(109,92,231,.1)'),tutBg=get('--tut-bg','rgba(11,143,130,.1)'),supBg=get('--sup-bg','rgba(180,83,9,.1)');
+  const lecLine=get('--lec-line','rgba(109,92,231,.45)'),tutLine=get('--tut-line','rgba(11,143,130,.42)'),supLine=get('--sup-line','rgba(180,83,9,.4)');
+  return {
+    bg:get('--bg','#f5f6f9'),surface:get('--surface','#fff'),surface2:get('--surface-2','#f7f8fc'),
+    line:get('--line','#e4e7ee'),ink:get('--ink','#15171a'),muted:get('--muted','#6b7280'),
+    accent:get('--accent','#6d5ce7'),danger:get('--danger','#de3d3d'),
+    types:{
+      LEC:{fg:lec,bg:lecBg,border:lecLine},TUT:{fg:tut,bg:tutBg,border:tutLine},SUP:{fg:sup,bg:supBg,border:supLine},
+      FIX:{fg:get('--caramel','#b45309'),bg:supBg,border:supLine}
+    }
+  };
+}
+function roundRectPath(ctx,x,y,w,h,r){
+  r=Math.min(r,w/2,h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+function fitCanvasText(ctx,text,maxWidth){
+  text=String(text||'');
+  if(ctx.measureText(text).width<=maxWidth) return text;
+  const ell='…'; let lo=0,hi=text.length;
+  while(lo<hi){
+    const mid=Math.ceil((lo+hi)/2);
+    if(ctx.measureText(text.slice(0,mid)+ell).width<=maxWidth) lo=mid; else hi=mid-1;
+  }
+  return text.slice(0,lo)+ell;
+}
+function layoutForCanvas(items){
+  const byDay=new Map();
+  for(const it of items){
+    if(!DAYS.includes(it.m.day)||!it.m.start||!it.m.end) continue;
+    const s=toMin(it.m.start),e=toMin(it.m.end);
+    if(e<=START_H*60||s>=END_H*60||e<=s) continue;
+    if(!byDay.has(it.m.day)) byDay.set(it.m.day,[]);
+    byDay.get(it.m.day).push({it,s,e});
+  }
+  const layout=[];
+  for(const [day,arr] of byDay){
+    arr.sort((a,b)=>a.s-b.s||a.e-b.e);
+    let cluster=[],clusterEnd=-1;
+    const finish=()=>{
+      if(!cluster.length) return;
+      const colEnds=[]; let maxCols=0;
+      for(const x of cluster){
+        let col=colEnds.findIndex(end=>end<=x.s);
+        if(col<0){ col=colEnds.length; colEnds.push(x.e); } else colEnds[col]=x.e;
+        x.col=col; maxCols=Math.max(maxCols,col+1);
+      }
+      for(const x of cluster)
+        layout.push({it:x.it,s:x.s,e:x.e,day,col:x.col,cols:maxCols,
+          overlap:cluster.some(y=>y!==x&&x.s<y.e&&y.s<x.e)});
+    };
+    for(const x of arr){
+      if(!cluster.length){ cluster=[x]; clusterEnd=x.e; continue; }
+      if(x.s<clusterEnd){ cluster.push(x); clusterEnd=Math.max(clusterEnd,x.e); }
+      else { finish(); cluster=[x]; clusterEnd=x.e; }
+    }
+    finish();
+  }
+  return layout;
+}
+function renderTimetableCanvas(){
+  const W=1500,margin=40,top=104,dayHeadH=44,hourH=76,labelW=64;
+  const hours=END_H-START_H;
+  const H=top+dayHeadH+hours*hourH+56;
+  const scale=2;
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.round(W*scale); canvas.height=Math.round(H*scale);
+  const ctx=canvas.getContext('2d');
+  ctx.scale(scale,scale);
+  const th=canvasTheme();
+  const font='-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,Roboto,"Helvetica Neue",sans-serif';
+  ctx.fillStyle=th.bg; ctx.fillRect(0,0,W,H);
+  ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+  ctx.fillStyle=th.ink; ctx.font=`700 30px ${font}`; ctx.fillText('BetterSISSearch',margin,54);
+  ctx.fillStyle=th.muted; ctx.font=`500 15px ${font}`;
+  ctx.fillText([t('timetableTitle'),DATA.term].filter(Boolean).join(' · '),margin,82);
+  const nCourses=selected.filter(p=>pickedSections(p.code).length).length;
+  ctx.textAlign='right'; ctx.fillStyle=th.ink; ctx.font=`600 15px ${font}`;
+  ctx.fillText(`${nCourses} ${t('unitCourse')}`,W-margin,54);
+  const gridX=margin,gridY=top,gridW=W-2*margin,gridH=dayHeadH+hours*hourH;
+  const daysX=gridX+labelW,colW=(gridW-labelW)/DAYS.length;
+  roundRectPath(ctx,gridX,gridY,gridW,gridH,14);
+  ctx.fillStyle=th.surface; ctx.fill();
+  ctx.strokeStyle=th.line; ctx.lineWidth=1; ctx.stroke();
+  ctx.save();
+  roundRectPath(ctx,gridX,gridY,gridW,gridH,14); ctx.clip();
+  ctx.fillStyle=th.surface2; ctx.fillRect(gridX,gridY,gridW,dayHeadH);
+  ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillStyle=th.ink; ctx.font=`700 15px ${font}`;
+  DAYS.forEach((d,i)=>ctx.fillText(dayLabel(d),daysX+i*colW+colW/2,gridY+dayHeadH/2+1));
+  ctx.textAlign='right'; ctx.font=`500 12px ${font}`; ctx.fillStyle=th.muted;
+  for(let h=START_H;h<END_H;h++){
+    const y=gridY+dayHeadH+(h-START_H)*hourH;
+    ctx.fillText(pad(h)+':00',gridX+labelW-8,y+16);
+  }
+  ctx.strokeStyle=th.line; ctx.lineWidth=1;
+  ctx.setLineDash([4,5]);
+  for(let i=0;i<=hours;i++){
+    const y=gridY+dayHeadH+i*hourH;
+    ctx.beginPath(); ctx.moveTo(daysX,y); ctx.lineTo(daysX+DAYS.length*colW,y); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  for(let i=0;i<=DAYS.length;i++){
+    const x=daysX+i*colW;
+    ctx.beginPath(); ctx.moveTo(x,gridY+dayHeadH); ctx.lineTo(x,gridY+gridH); ctx.stroke();
+  }
+  ctx.beginPath(); ctx.moveTo(gridX,gridY+dayHeadH); ctx.lineTo(gridX+gridW,gridY+dayHeadH); ctx.stroke();
+  for(const b of layoutForCanvas(timetableItems())){
+    const di=DAYS.indexOf(b.day); if(di<0) continue;
+    const s=Math.max(b.s,START_H*60),e=Math.min(b.e,END_H*60);
+    const x0=daysX+di*colW,inset=4,availW=colW-inset*2;
+    const w=Math.max(18,availW/b.cols-2);
+    const x=x0+inset+b.col*(availW/b.cols)+1;
+    const y=gridY+dayHeadH+(s-START_H*60)/60*hourH+2;
+    const h=Math.max(26,(e-s)/60*hourH-4);
+    const colors=th.types[b.it.s.type]||th.types.LEC;
+    roundRectPath(ctx,x,y,w,h,8);
+    ctx.fillStyle=colors.bg; ctx.fill();
+    ctx.lineWidth=1.5; ctx.strokeStyle=b.overlap?th.danger:colors.border; ctx.stroke();
+    ctx.save();
+    roundRectPath(ctx,x,y,w,h,8); ctx.clip();
+    const padX=7;
+    ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+    ctx.font=`700 ${w<110?12:14}px ${font}`; ctx.fillStyle=colors.fg;
+    const title=b.it.isBlock?b.it.c.title:b.it.c.code;
+    ctx.fillText(fitCanvasText(ctx,title,w-padX*2),x+padX,y+20);
+    if(h>=40){
+      const meta=b.it.isBlock?`${b.it.m.start}–${b.it.m.end}`:`${b.it.s.section} · ${b.it.s.type} · ${b.it.m.start}–${b.it.m.end}`;
+      ctx.font=`500 ${w<110?9.5:10.5}px ${font}`; ctx.fillStyle=colors.fg; ctx.globalAlpha=.86;
+      ctx.fillText(fitCanvasText(ctx,meta,w-padX*2),x+padX,y+36);
+      ctx.globalAlpha=1;
+    }
+    if(h>=62&&!b.it.isBlock&&b.it.s.room){
+      ctx.font=`500 9.5px ${font}`; ctx.fillStyle=colors.fg; ctx.globalAlpha=.72;
+      ctx.fillText(fitCanvasText(ctx,b.it.s.room,w-padX*2),x+padX,y+51);
+      ctx.globalAlpha=1;
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+  ctx.textAlign='left'; ctx.textBaseline='alphabetic'; ctx.font=`500 11px ${font}`; ctx.fillStyle=th.muted;
+  ctx.fillText(t('exportFooter').replace('{date}',DATA.snapshot_date||'—'),margin,H-20);
+  return canvas;
+}
+function exportImage(){
+  if(!timetableItems().length){toast(t('exportEmpty'));return;}
+  try{
+    const canvas=renderTimetableCanvas();
+    const done=blob=>{
+      if(!blob){toast(t('exportFailed'));return;}
+      downloadBlob(blob,exportBaseName()+'.png');
+      toast(t('imageExported'));
+    };
+    if(canvas.toBlob) canvas.toBlob(done,'image/png');
+    else{
+      const a=document.createElement('a');
+      a.href=canvas.toDataURL('image/png'); a.download=exportBaseName()+'.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      toast(t('imageExported'));
+    }
+  }catch(err){ console.error(err); toast(t('exportFailed')); }
+}
+function updateExportButtons(){
+  const has=timetableItems().some(it=>{
+    if(!DAYS.includes(it.m.day)||!it.m.start||!it.m.end) return false;
+    const s=toMin(it.m.start),e=toMin(it.m.end);
+    return e>s&&e>START_H*60&&s<END_H*60;
+  });
+  for(const id of ['#exportIcsBtn','#exportPngBtn']){
+    const b=$(id); if(b) b.disabled=!has;
+  }
+}
 function el(tag,cls,txt){const d=document.createElement(tag);if(cls)d.className=cls;if(txt)d.textContent=txt;return d;}
 document.querySelector('main').addEventListener('click', e=>{
-  if(e.target.closest('.block')) return;
+  if(e.target.closest('.block, .ttbar')) return;
   if(currentCode){ currentCode=null; renderAll(); }
 });
 document.querySelector('aside.mid').addEventListener('click', e=>{
   if(e.target.closest('.secrow, .dreqline, .dinfo')) return;
   if(currentCode){ currentCode=null; renderAll(); }
 });
-function renderAll(){renderPinned();renderBlocks();renderList();renderDetail();renderGrid();$('#confirmBtn').disabled=!selected.length;$('#autoBtn').disabled=!selected.length;syncShareUrl();}
+function renderAll(){renderPinned();renderBlocks();renderList();renderDetail();renderGrid();$('#confirmBtn').disabled=!selected.length;$('#autoBtn').disabled=!selected.length;updateExportButtons();syncShareUrl();}
+$('#exportIcsBtn').onclick=exportIcs;
+$('#exportPngBtn').onclick=exportImage;
 
 /* ---------------- confirm ---------------- */
 let codeRows=[];

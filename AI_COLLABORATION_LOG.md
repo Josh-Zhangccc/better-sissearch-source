@@ -305,3 +305,14 @@
 5. **AI 切片**：`build_ai_data.py` 重建 `data/index.json`（913 门）、`data/instructors.json`（729 位教师）与 76 个 `data/subjects/*.json`。
 6. **验证**：29 个单元测试通过；`verify_details.py` PASS（0 error）；`verify.py` 全部 subject `missing = 0`（超 50 班 component 的 `MISMATCH` 来自不可验证部分）；`verify2.py` 逐课程 `mismatched = 0`。
 7. **文档与发布**：README（中英）、`llms.txt`、`data/SCRAPE_REPORT.md` §11、About 弹窗日期更新到 2026-12-26；`publish.sh` 发布 Pages，源码仓库同步最终快照。
+
+---
+
+## 十八、2026-12-26：课表导出（PNG + ICS）
+
+1. **入口**：课表上方新增导出栏：「导出图片」与「导出 .ics」；没有可导出课表时按钮禁用。整个功能在浏览器本地生成，不新增依赖、不上传任何数据。
+2. **PNG**：用 Canvas 按当前课表绘制 2x 分辨率的课程表图片，跟随当前明暗主题与中英文；含课表标题、学期、课程数、星期表头、时间网格、课程块（代码 / section / 类型 / 时间 / 教室）与固定安排；冲突块自动分列并以警示色描边。
+3. **ICS**：生成标准 `.ics`（VCALENDAR），每个 section 的每次 weekly meeting 一个 VEVENT，日期取该课程 SIS Class Detail 的 `class_dates`（缺失用学期多数日期范围），按每周重复至课程结束；包含 SUMMARY、LOCATION、DESCRIPTION（课程名 / section / class number / 教师），固定安排也作为事件导出；时间按 Asia/Shanghai 转 UTC，文本转义并做 75 字节折行。
+4. **交互**：主区域的点击处理跳过导出栏；导出后 toast 提示；空状态按钮 disabled。
+5. **文档**：README 中英「怎么用」新增第 11 步与导出局限说明；About 弹窗文案更新；教程新增第 5 步导出与 Q12，并修正教程里残留的旧快照数字（913 门 / 2057 section / 76 subject / 41 个空学科）。
+6. **验证**：本地静态服务 + headless Chrome 实测：9 个 class number 的分享链接恢复 6 门课；ICS 生成 13 个 VEVENT（CRLF / 无超 75 字节行 / 13 END:VEVENT）；固定安排增加 1 个事件；PNG 输出 3000×2384，明暗主题均正常；空选课时导出按钮禁用；教程新步骤与 Q12 正常显示。
